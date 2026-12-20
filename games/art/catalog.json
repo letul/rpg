@@ -1,0 +1,904 @@
+[
+  {
+    "id": "ART_01",
+    "title": "먼 섬",
+    "floor": 1,
+    "room": "A",
+    "collection": "물가의 먹빛",
+    "wall": "북",
+    "file": "art/ART_01.jpg",
+    "width_m": 1.15,
+    "height_m": 1.15,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_02",
+    "title": "물이 빠진 자리",
+    "floor": 1,
+    "room": "A",
+    "collection": "물가의 먹빛",
+    "wall": "북",
+    "file": "art/ART_02.jpg",
+    "width_m": 4.8,
+    "height_m": 1.585,
+    "pixels": [
+      1248,
+      412
+    ]
+  },
+  {
+    "id": "ART_03",
+    "title": "안개 정박지",
+    "floor": 1,
+    "room": "A",
+    "collection": "물가의 먹빛",
+    "wall": "북",
+    "file": "art/ART_03.jpg",
+    "width_m": 1,
+    "height_m": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_04",
+    "title": "솔곶",
+    "floor": 1,
+    "room": "A",
+    "collection": "물가의 먹빛",
+    "wall": "북",
+    "file": "art/ART_04.jpg",
+    "width_m": 0.8,
+    "height_m": 0.8,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_05",
+    "title": "모래의 등",
+    "floor": 1,
+    "room": "A",
+    "collection": "물가의 먹빛",
+    "wall": "동",
+    "file": "art/ART_05.jpg",
+    "width_m": 1.15,
+    "height_m": 1.15,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_06",
+    "title": "절벽 끝",
+    "floor": 1,
+    "room": "A",
+    "collection": "물가의 먹빛",
+    "wall": "서",
+    "file": "art/ART_06.jpg",
+    "width_m": 0.95,
+    "height_m": 1.911,
+    "pixels": [
+      506,
+      1018
+    ]
+  },
+  {
+    "id": "ART_07",
+    "title": "단풍 고개",
+    "floor": 1,
+    "room": "B",
+    "collection": "산의 판화",
+    "wall": "북",
+    "file": "art/ART_07.jpg",
+    "width_m": 1,
+    "height_m": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_08",
+    "title": "눈의 골짜기",
+    "floor": 1,
+    "room": "B",
+    "collection": "산의 판화",
+    "wall": "북",
+    "file": "art/ART_08.jpg",
+    "width_m": 0.8,
+    "height_m": 0.8,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_09",
+    "title": "분화구",
+    "floor": 1,
+    "room": "B",
+    "collection": "산의 판화",
+    "wall": "북",
+    "file": "art/ART_09.jpg",
+    "width_m": 1.15,
+    "height_m": 1.15,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_10",
+    "title": "논의 층계",
+    "floor": 1,
+    "room": "B",
+    "collection": "산의 판화",
+    "wall": "북",
+    "file": "art/ART_10.jpg",
+    "width_m": 1.4,
+    "height_m": 1.4,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_11",
+    "title": "새벽 계곡",
+    "floor": 1,
+    "room": "B",
+    "collection": "산의 판화",
+    "wall": "동",
+    "file": "art/ART_11.jpg",
+    "width_m": 1,
+    "height_m": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_12",
+    "title": "삼나무 능선",
+    "floor": 1,
+    "room": "B",
+    "collection": "산의 판화",
+    "wall": "서",
+    "file": "art/ART_12.jpg",
+    "width_m": 0.95,
+    "height_m": 1.911,
+    "pixels": [
+      506,
+      1018
+    ]
+  },
+  {
+    "id": "ART_13",
+    "title": "유리의 숨",
+    "floor": 1,
+    "room": "C",
+    "collection": "탁자 위의 오후",
+    "wall": "북",
+    "file": "art/ART_13.jpg",
+    "width_m": 1.15,
+    "height_m": 1.15,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_14",
+    "title": "귤껍질",
+    "floor": 1,
+    "room": "C",
+    "collection": "탁자 위의 오후",
+    "wall": "북",
+    "file": "art/ART_14.jpg",
+    "width_m": 1.4,
+    "height_m": 1.4,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_15",
+    "title": "푸른 찻주전자",
+    "floor": 1,
+    "room": "C",
+    "collection": "탁자 위의 오후",
+    "wall": "북",
+    "file": "art/ART_15.jpg",
+    "width_m": 1,
+    "height_m": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_16",
+    "title": "접힌 오후",
+    "floor": 1,
+    "room": "C",
+    "collection": "탁자 위의 오후",
+    "wall": "북",
+    "file": "art/ART_16.jpg",
+    "width_m": 0.8,
+    "height_m": 0.8,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_17",
+    "title": "배의 무게",
+    "floor": 1,
+    "room": "C",
+    "collection": "탁자 위의 오후",
+    "wall": "동",
+    "file": "art/ART_17.jpg",
+    "width_m": 1.15,
+    "height_m": 1.15,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_18",
+    "title": "촛대",
+    "floor": 1,
+    "room": "C",
+    "collection": "탁자 위의 오후",
+    "wall": "서",
+    "file": "art/ART_18.jpg",
+    "width_m": 0.95,
+    "height_m": 1.911,
+    "pixels": [
+      506,
+      1018
+    ]
+  },
+  {
+    "id": "ART_19",
+    "title": "비의 횡단보도",
+    "floor": 2,
+    "room": "D",
+    "collection": "잠들지 않는 거리",
+    "wall": "북",
+    "file": "art/ART_19.jpg",
+    "width_m": 1,
+    "height_m": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_20",
+    "title": "막차 승강장",
+    "floor": 2,
+    "room": "D",
+    "collection": "잠들지 않는 거리",
+    "wall": "북",
+    "file": "art/ART_20.jpg",
+    "width_m": 0.8,
+    "height_m": 0.8,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_21",
+    "title": "극장의 밤",
+    "floor": 2,
+    "room": "D",
+    "collection": "잠들지 않는 거리",
+    "wall": "북",
+    "file": "art/ART_21.jpg",
+    "width_m": 1.15,
+    "height_m": 1.15,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_22",
+    "title": "켜진 창",
+    "floor": 2,
+    "room": "D",
+    "collection": "잠들지 않는 거리",
+    "wall": "북",
+    "file": "art/ART_22.jpg",
+    "width_m": 0.95,
+    "height_m": 1.911,
+    "pixels": [
+      506,
+      1018
+    ]
+  },
+  {
+    "id": "ART_23",
+    "title": "네온 골목",
+    "floor": 2,
+    "room": "D",
+    "collection": "잠들지 않는 거리",
+    "wall": "동",
+    "file": "art/ART_23.jpg",
+    "width_m": 1,
+    "height_m": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_24",
+    "title": "심야 버스",
+    "floor": 2,
+    "room": "D",
+    "collection": "잠들지 않는 거리",
+    "wall": "서",
+    "file": "art/ART_24.jpg",
+    "width_m": 0.8,
+    "height_m": 0.8,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_25",
+    "title": "고사리의 뼈대",
+    "floor": 2,
+    "room": "E",
+    "collection": "푸른 식물 표본",
+    "wall": "북",
+    "file": "art/ART_25.jpg",
+    "width_m": 1.15,
+    "height_m": 1.15,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_26",
+    "title": "양귀비",
+    "floor": 2,
+    "room": "E",
+    "collection": "푸른 식물 표본",
+    "wall": "북",
+    "file": "art/ART_26.jpg",
+    "width_m": 0.95,
+    "height_m": 1.911,
+    "pixels": [
+      506,
+      1018
+    ]
+  },
+  {
+    "id": "ART_27",
+    "title": "바다의 잎",
+    "floor": 2,
+    "room": "E",
+    "collection": "푸른 식물 표본",
+    "wall": "북",
+    "file": "art/ART_27.jpg",
+    "width_m": 1,
+    "height_m": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_28",
+    "title": "은행의 부채",
+    "floor": 2,
+    "room": "E",
+    "collection": "푸른 식물 표본",
+    "wall": "북",
+    "file": "art/ART_28.jpg",
+    "width_m": 0.8,
+    "height_m": 0.8,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_29",
+    "title": "들풀의 선",
+    "floor": 2,
+    "room": "E",
+    "collection": "푸른 식물 표본",
+    "wall": "동",
+    "file": "art/ART_29.jpg",
+    "width_m": 1.15,
+    "height_m": 1.15,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_30",
+    "title": "연의 그림자",
+    "floor": 2,
+    "room": "E",
+    "collection": "푸른 식물 표본",
+    "wall": "서",
+    "file": "art/ART_30.jpg",
+    "width_m": 1.4,
+    "height_m": 1.4,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_31",
+    "title": "겹친 아치",
+    "floor": 2,
+    "room": "F",
+    "collection": "실로 그린 도형",
+    "wall": "북",
+    "file": "art/ART_31.jpg",
+    "width_m": 1,
+    "height_m": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_32",
+    "title": "실의 계단",
+    "floor": 2,
+    "room": "F",
+    "collection": "실로 그린 도형",
+    "wall": "북",
+    "file": "art/ART_32.jpg",
+    "width_m": 0.8,
+    "height_m": 0.8,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_33",
+    "title": "마름모의 안쪽",
+    "floor": 2,
+    "room": "F",
+    "collection": "실로 그린 도형",
+    "wall": "북",
+    "file": "art/ART_33.jpg",
+    "width_m": 1.15,
+    "height_m": 1.15,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_34",
+    "title": "기운 격자",
+    "floor": 2,
+    "room": "F",
+    "collection": "실로 그린 도형",
+    "wall": "북",
+    "file": "art/ART_34.jpg",
+    "width_m": 1.4,
+    "height_m": 1.4,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_35",
+    "title": "직조된 파도",
+    "floor": 2,
+    "room": "F",
+    "collection": "실로 그린 도형",
+    "wall": "동",
+    "file": "art/ART_35.jpg",
+    "width_m": 5.4,
+    "height_m": 1.783,
+    "pixels": [
+      1248,
+      412
+    ]
+  },
+  {
+    "id": "ART_36",
+    "title": "엇갈린 줄",
+    "floor": 2,
+    "room": "F",
+    "collection": "실로 그린 도형",
+    "wall": "서",
+    "file": "art/ART_36.jpg",
+    "width_m": 0.8,
+    "height_m": 0.8,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_37",
+    "title": "떠 있는 돌",
+    "floor": 3,
+    "room": "G",
+    "collection": "꿈의 사물",
+    "wall": "북",
+    "file": "art/ART_37.jpg",
+    "width_m": 1.15,
+    "height_m": 1.15,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_38",
+    "title": "들판의 문",
+    "floor": 3,
+    "room": "G",
+    "collection": "꿈의 사물",
+    "wall": "북",
+    "file": "art/ART_38.jpg",
+    "width_m": 1.4,
+    "height_m": 1.4,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_39",
+    "title": "방 안의 구름",
+    "floor": 3,
+    "room": "G",
+    "collection": "꿈의 사물",
+    "wall": "북",
+    "file": "art/ART_39.jpg",
+    "width_m": 1,
+    "height_m": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_40",
+    "title": "대야 속 달",
+    "floor": 3,
+    "room": "G",
+    "collection": "꿈의 사물",
+    "wall": "북",
+    "file": "art/ART_40.jpg",
+    "width_m": 0.8,
+    "height_m": 0.8,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_41",
+    "title": "붉은 사다리",
+    "floor": 3,
+    "room": "G",
+    "collection": "꿈의 사물",
+    "wall": "동",
+    "file": "art/ART_41.jpg",
+    "width_m": 0.95,
+    "height_m": 1.911,
+    "pixels": [
+      506,
+      1018
+    ]
+  },
+  {
+    "id": "ART_42",
+    "title": "모래의 거울",
+    "floor": 3,
+    "room": "G",
+    "collection": "꿈의 사물",
+    "wall": "서",
+    "file": "art/ART_42.jpg",
+    "width_m": 1.4,
+    "height_m": 1.4,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_43",
+    "title": "봄 과수원",
+    "floor": 3,
+    "room": "H",
+    "collection": "계절의 온도",
+    "wall": "북",
+    "file": "art/ART_43.jpg",
+    "width_m": 1,
+    "height_m": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_44",
+    "title": "여름 개울",
+    "floor": 3,
+    "room": "H",
+    "collection": "계절의 온도",
+    "wall": "북",
+    "file": "art/ART_44.jpg",
+    "width_m": 0.8,
+    "height_m": 0.8,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_45",
+    "title": "가을 갈대",
+    "floor": 3,
+    "room": "H",
+    "collection": "계절의 온도",
+    "wall": "북",
+    "file": "art/ART_45.jpg",
+    "width_m": 6,
+    "height_m": 1.981,
+    "pixels": [
+      1248,
+      412
+    ]
+  },
+  {
+    "id": "ART_46",
+    "title": "겨울 못",
+    "floor": 3,
+    "room": "H",
+    "collection": "계절의 온도",
+    "wall": "북",
+    "file": "art/ART_46.jpg",
+    "width_m": 1.4,
+    "height_m": 1.4,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_47",
+    "title": "보랏빛 저녁",
+    "floor": 3,
+    "room": "H",
+    "collection": "계절의 온도",
+    "wall": "동",
+    "file": "art/ART_47.jpg",
+    "width_m": 1,
+    "height_m": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_48",
+    "title": "붉은 해",
+    "floor": 3,
+    "room": "H",
+    "collection": "계절의 온도",
+    "wall": "서",
+    "file": "art/ART_48.jpg",
+    "width_m": 0.8,
+    "height_m": 0.8,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_49",
+    "title": "은빛 말림",
+    "floor": 3,
+    "room": "I",
+    "collection": "종이와 빛",
+    "wall": "북",
+    "file": "art/ART_49.jpg",
+    "width_m": 1.15,
+    "height_m": 1.15,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_50",
+    "title": "종이의 눈",
+    "floor": 3,
+    "room": "I",
+    "collection": "종이와 빛",
+    "wall": "북",
+    "file": "art/ART_50.jpg",
+    "width_m": 1.4,
+    "height_m": 1.4,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_51",
+    "title": "접힌 부채",
+    "floor": 3,
+    "room": "I",
+    "width_m": 1.15,
+    "height_m": 1.15,
+    "file": "art/ART_51.jpg",
+    "collection": "종이와 빛",
+    "aspect": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_52",
+    "title": "겹해",
+    "floor": 3,
+    "room": "I",
+    "width_m": 0.95,
+    "height_m": 0.95,
+    "file": "art/ART_52.jpg",
+    "collection": "종이와 빛",
+    "aspect": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_53",
+    "title": "쪽빛 능선",
+    "floor": 3,
+    "room": "I",
+    "width_m": 1.25,
+    "height_m": 1.25,
+    "file": "art/ART_53.jpg",
+    "collection": "종이와 빛",
+    "aspect": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_54",
+    "title": "종이 회랑",
+    "floor": 3,
+    "room": "I",
+    "width_m": 1.05,
+    "height_m": 1.05,
+    "file": "art/ART_54.jpg",
+    "collection": "종이와 빛",
+    "aspect": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_55",
+    "title": "솔끝의 안개",
+    "floor": 1,
+    "room": "A",
+    "width_m": 0.95,
+    "height_m": 0.95,
+    "file": "art/ART_55.jpg",
+    "collection": "물가의 먹빛",
+    "aspect": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_56",
+    "title": "고갯길",
+    "floor": 1,
+    "room": "B",
+    "width_m": 1.15,
+    "height_m": 1.15,
+    "file": "art/ART_56.jpg",
+    "collection": "산의 판화",
+    "aspect": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_57",
+    "title": "비 오는 책방",
+    "floor": 2,
+    "room": "D",
+    "width_m": 1.05,
+    "height_m": 1.05,
+    "file": "art/ART_57.jpg",
+    "collection": "잠들지 않는 거리",
+    "aspect": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_58",
+    "title": "고사리의 밤",
+    "floor": 2,
+    "room": "E",
+    "width_m": 0.85,
+    "height_m": 0.85,
+    "file": "art/ART_58.jpg",
+    "collection": "푸른 식물 표본",
+    "aspect": 1,
+    "pixels": [
+      502,
+      502
+    ]
+  },
+  {
+    "id": "ART_59",
+    "title": "강의 해",
+    "floor": 3,
+    "room": "복도",
+    "wall": "남(복도)",
+    "width_m": 0.72,
+    "height_m": 0.96,
+    "file": "art/river.jpg",
+    "collection": "물가의 낮과 밤",
+    "aspect": 0.75,
+    "pixels": [
+      768,
+      1024
+    ]
+  },
+  {
+    "id": "ART_60",
+    "title": "갈대의 달",
+    "floor": 3,
+    "room": "복도",
+    "wall": "남(복도)",
+    "width_m": 0.72,
+    "height_m": 0.96,
+    "file": "art/reeds.jpg",
+    "collection": "물가의 낮과 밤",
+    "aspect": 0.75,
+    "pixels": [
+      768,
+      1024
+    ]
+  }
+]

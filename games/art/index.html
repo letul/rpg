@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>은빛 리본 미술관 | Silver Ribbon Museum of Art</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 3D WebGL Viewport -->
+  <canvas id="museum-canvas"></canvas>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay">
+    <div class="loading-card">
+      <p class="loading-subtitle">SILVER RIBBON MUSEUM OF ART</p>
+      <h1 class="loading-title">은빛 리본 미술관</h1>
+      <p id="loading-status">전시 공간 및 텍스처를 불러오는 중...</p>
+      <div class="loading-bar-track">
+        <div id="loading-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Left HUD: Museum Title, Current Floor & Zone -->
+  <header id="hud-top">
+    <div class="hud-brand">
+      <span id="hud-floor" class="floor-pill">1F</span>
+      <div class="hud-text">
+        <div class="hud-title">은빛 리본 미술관</div>
+        <div id="hud-zone" class="hud-zone">야외 조각·수변 산책로</div>
+      </div>
+    </div>
+    <div class="hud-actions">
+      <button id="btn-view-approach" class="hud-btn" title="남서쪽 산책로 시작 지점으로 이동">산책로 첫 화면</button>
+      <button id="btn-open-elevator" class="hud-btn" title="층간 이동 승강기 호출">층 선택 승강기 (1F·2F·3F)</button>
+    </div>
+  </header>
+
+  <!-- Controls Guide Bar (Bottom Center) -->
+  <div id="controls-guide">
+    <span><strong>이동:</strong> WASD / 방향키 / 좌측 패드</span>
+    <span class="sep">·</span>
+    <span><strong>시점:</strong> 마우스 드래그 / 우측 화면 터치</span>
+    <span class="sep">·</span>
+    <span><strong>감상:</strong> 작품 클릭 또는 터치</span>
+  </div>
+
+  <!-- Hover Artwork Prompt Toast -->
+  <div id="hover-toast" class="hidden"></div>
+
+  <!-- Elevator Floor Selection Panel (Right Core) -->
+  <aside id="elevator-widget" class="hidden">
+    <div class="elev-header">
+      <span class="elev-badge">ELEVATOR</span>
+      <strong>우측 코어 층 선택 승강기</strong>
+    </div>
+    <p class="elev-desc">이동할 층을 선택하면 해당 층 전시실 복도로 연결됩니다.</p>
+    <div class="elev-buttons">
+      <button class="elev-floor-btn" data-elevator-floor="3">
+        <span class="f-num">3F</span>
+        <span class="f-info">G·H·I실 (꿈의 사물 · 계절의 온도 · 종이와 빛)</span>
+      </button>
+      <button class="elev-floor-btn" data-elevator-floor="2">
+        <span class="f-num">2F</span>
+        <span class="f-info">D·E·F실 (잠들지 않는 거리 · 푸른 식물 표본 · 실로 그린 도형)</span>
+      </button>
+      <button class="elev-floor-btn active" data-elevator-floor="1">
+        <span class="f-num">1F</span>
+        <span class="f-info">로비 · 매표소 · 화장실 · A·B·C실</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile & Touch Virtual Left Movement Pad -->
+  <div id="mobile-joy-pad" aria-label="이동 조이스틱">
+    <div id="mobile-joy-knob"></div>
+  </div>
+
+  <!-- Artwork Detail Inspection Modal (Requirement 5) -->
+  <div id="artwork-modal" class="hidden" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-image-wrap">
+        <img id="modal-art-image" src="" alt="" />
+      </div>
+      <div class="modal-meta">
+        <div class="modal-meta-top">
+          <span id="modal-art-id" class="art-id-badge">ART_01</span>
+          <h2 id="modal-art-title">먼 섬</h2>
+          <p id="modal-art-room" class="art-room-line">1층 전시실 A (북벽)</p>
+          <p id="modal-art-collection" class="art-collection-line">컬렉션: 물가의 먹빛</p>
+        </div>
+        <div class="modal-controls">
+          <div class="modal-nav-row">
+            <button id="btn-prev-art" class="modal-btn">← 이전 작품</button>
+            <button id="btn-next-art" class="modal-btn">다음 작품 →</button>
+          </div>
+          <button id="btn-close-art" class="modal-btn modal-btn-close">감상 닫기 (ESC)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./dist/app.bundle.js?v=10"></script>
+</body>
+</html>

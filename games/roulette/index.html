@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>별이 돌아오는 밤</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="style.css?v=11" />
+</head>
+<body>
+  <main id="game-viewport" aria-label="별이 돌아오는 밤 수정구 뽑기 게임">
+    <!-- 우측 상단 고정 오디오 컨트롤 (음소거 버튼 및 볼륨 조절) -->
+    <aside id="audio-controls" class="audio-controls" aria-label="소리 설정">
+      <button type="button" id="mute-btn" class="audio-mute-btn" aria-label="음소거 전환" title="음소거 / 소리 켜기">
+        <span id="mute-icon" aria-hidden="true">🔊</span>
+      </button>
+      <label class="volume-label" for="volume-slider">
+        <span class="sr-only">볼륨 조절</span>
+        <input
+          type="range"
+          id="volume-slider"
+          class="volume-slider"
+          min="0"
+          max="100"
+          value="75"
+          aria-label="볼륨 조절"
+        />
+      </label>
+    </aside>
+
+    <!-- 인트로 및 수정구 추첨 월드 레이어 (scene/intro.webp 가로 중앙, 수정구 중심 cx=50%, cy=63%, r=22%H) -->
+    <div id="world-layer">
+      <!-- 초광폭 화면에서 좌우 가장자리를 자연스럽게 채우는 인트로 배경 레이어 -->
+      <div id="ground-wide-backdrop" aria-hidden="true">
+        <img id="ground-backdrop-image" src="scene/intro.webp" alt="" draggable="false" />
+      </div>
+
+      <!-- 첫 화면 점술가와 수정구 한 장의 정지 그림(scene/intro.webp, 1672x941) 및 수정구 내부 은은한 대기 빛 -->
+      <div id="ground-container" aria-hidden="true">
+        <img id="orb-scene-image" src="scene/intro.webp" alt="수정구슬을 감싼 점술가와 남색 밤하늘" draggable="false" />
+        <div id="orb-idle-glow"></div>
+        <div id="orb-rim-glow"></div>
+      </div>
+
+      <!-- 수정구 좌표(cx=50%, cy=63%, r=22%H)와 정확히 동기화되는 입력 UI 앵커 -->
+      <div id="orb-anchor">
+        <section id="orb-input-panel" class="orb-panel active" aria-label="추첨 항목 입력">
+          <header class="orb-header">
+            <h1 class="orb-title">별이 돌아오는 밤</h1>
+            <p id="orb-guide-hint" class="orb-guide-hint">2~10개의 항목을 입력하고 돌리기를 눌러주세요</p>
+          </header>
+
+          <div id="item-list-scroll" class="item-list-scroll" role="list" aria-label="항목 목록">
+            <!-- JS에서 초기 빈 입력칸 2개 생성 (최대 10개까지 빈 칸으로 추가 가능) -->
+          </div>
+
+          <p id="validation-msg" class="validation-msg" role="status" aria-live="polite"></p>
+
+          <div class="orb-actions">
+            <button type="button" id="add-item-btn" class="glass-btn secondary-btn" aria-label="항목 추가 (현재 2개, 최대 10개)">
+              <span>+ 항목 추가</span>
+              <span id="item-count-badge" class="item-count-badge">2/10</span>
+            </button>
+            <button type="button" id="draw-btn" class="glass-btn primary-btn" aria-label="돌리기" disabled>
+              돌리기
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 결과 화면 레이어 (당첨 원소색 안개가 가장 짙을 때 교체되어 드러나는 원소별 일러스트 + 말풍선 + 반대편 손글씨 당첨 결과) -->
+    <section id="result-scene" class="result-scene hidden" aria-label="추첨 결과 화면" aria-live="polite">
+      <div id="result-art-stage" class="result-art-stage">
+        <img id="result-art-backdrop" class="result-art-backdrop" src="assets/rose.webp" alt="" draggable="false" aria-hidden="true" />
+        <img id="result-art-image" class="result-art-image" src="assets/rose.webp" alt="당첨 원소 캐릭터 일러스트" draggable="false" />
+
+        <!-- 인물 옆 작은 말풍선 -->
+        <div id="result-speech-bubble" class="result-speech-bubble" data-tail="right">
+          <p id="result-dialogue-text" class="result-dialogue-text"></p>
+        </div>
+      </div>
+
+      <!-- 반대편 풍경(좁은 모바일에서는 그림 아래)에 배치되는 큰 한글 손글씨 당첨 문자열 및 재추첨 버튼 -->
+      <div id="result-overlay-area" class="result-overlay-area" data-side="left">
+        <div id="orb-result-panel" class="result-panel-inner">
+          <div id="winner-aura" class="result-winner-card">
+            <strong id="winner-name" class="winner-name"></strong>
+          </div>
+
+          <div class="result-actions">
+            <button type="button" id="retry-btn" class="glass-btn primary-btn result-btn">
+              한 번 더
+            </button>
+            <button type="button" id="edit-btn" class="glass-btn secondary-btn result-btn">
+              항목 수정
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 수정구 내부 문양 구슬(orbs/*.webp) 회전·유리 반사광·당첨 원소색 안개(fx/mist.webp) 전환을 그리는 고해상도 효과 Canvas 2D 레이어 -->
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  </main>
+
+  <script src="app.js?v=11"></script>
+</body>
+</html>

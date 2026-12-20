@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D 싱글도어 냉장 자판기 & 간식장 시뮬레이터</title>
+    <script type="module" crossorigin src="./assets/index-DJ17Ts_C.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BMuJWA4L.css">
+  </head>
+  <body>
+    <div id="canvas-container"></div>
+
+    <!-- 상단 상태 및 컨트롤 바 -->
+    <header id="top-bar">
+      <div id="status-banner" role="status" aria-live="polite">
+        <span id="status-dot"></span>
+        <span id="status-text">제품을 마우스로 드래그해 회전·확대하고 부품을 클릭해 조작하세요.</span>
+      </div>
+
+      <div id="control-group">
+        <button id="btn-transparent" type="button" class="ctrl-btn" aria-pressed="false">
+          외장 투명: 꺼짐
+        </button>
+        <button id="btn-icemaker" type="button" class="ctrl-btn">
+          제빙 시작 (<span id="ice-count-label">8/12</span>)
+        </button>
+        <div class="divider"></div>
+        <button id="btn-cam-reset" type="button" class="ctrl-btn subtle" title="처음 시점으로 복귀">
+          처음 시점
+        </button>
+        <button id="btn-cam-front" type="button" class="ctrl-btn subtle">정면</button>
+        <button id="btn-cam-left" type="button" class="ctrl-btn subtle">냉장실</button>
+        <button id="btn-cam-top" type="button" class="ctrl-btn subtle">상판·이송</button>
+        <div class="divider"></div>
+        <button id="btn-fullscreen" type="button" class="ctrl-btn subtle" aria-pressed="false" title="전체 화면 전환 (Esc로 복귀)">
+          전체 화면
+        </button>
+      </div>
+    </header>
+
+    <!-- 전면 무표기 4버튼 키보드 접근성 포커스 프록시 -->
+    <nav id="kbd-drink-nav" aria-label="전면 음료 배출 버튼">
+      <button type="button" class="kbd-drink-proxy" data-col="0" aria-label="첫 번째 음료 배출 버튼"></button>
+      <button type="button" class="kbd-drink-proxy" data-col="1" aria-label="두 번째 음료 배출 버튼"></button>
+      <button type="button" class="kbd-drink-proxy" data-col="2" aria-label="세 번째 음료 배출 버튼"></button>
+      <button type="button" class="kbd-drink-proxy" data-col="3" aria-label="네 번째 음료 배출 버튼"></button>
+    </nav>
+
+    <!-- 버튼 및 3D 부품 호버 작은 도움말 -->
+    <div id="hover-tooltip" class="hidden" role="tooltip"></div>
+
+    <!-- 냉장고 문이 열렸을 때만 표시되는 보관열(기본열·보조열) 선택·보충 패널 -->
+    <section id="fridge-panel" class="floating-panel hidden" aria-label="냉장실 보관열 보충">
+      <div class="panel-header">
+        <strong>냉장실 보관열 관리 (기본열 10칸 + 우측 보조열 4칸)</strong>
+        <span id="zone-detail-text" class="hint-sub">선반 열을 직접 클릭하거나 아래에서 보충 구역을 선택하세요</span>
+      </div>
+      <div id="col-selector-row">
+        <button type="button" class="col-chip active" data-col="0">환타 <span id="stock-0">8/14</span></button>
+        <button type="button" class="col-chip" data-col="1">콜라 <span id="stock-1">8/14</span></button>
+        <button type="button" class="col-chip" data-col="2">사이다 <span id="stock-2">8/14</span></button>
+        <button type="button" class="col-chip" data-col="3">물 <span id="stock-3">8/14</span></button>
+      </div>
+      <div id="zone-selector-row">
+        <button type="button" id="btn-zone-primary" class="zone-btn active">기본열 (연장 10칸)</button>
+        <button type="button" id="btn-zone-aux" class="zone-btn">보조열 (우측 4칸)</button>
+        <button type="button" id="btn-clear-primary" class="zone-btn warn-outline" title="선택 종류의 기본열만 비우기">기본열 비우기</button>
+      </div>
+      <div class="panel-actions">
+        <button type="button" id="btn-col-add" class="action-btn primary">+1 보충하기</button>
+        <button type="button" id="btn-col-remove" class="action-btn">-1 꺼내기</button>
+        <button type="button" id="btn-door-close" class="action-btn ghost">문 닫기</button>
+      </div>
+    </section>
+
+    <!-- 손에 든 물건 및 전자레인지 조작 보조 바 -->
+    <aside id="bottom-hud">
+      <div id="held-item-bar" class="hud-card hidden">
+        <span class="badge-tag">보유 중</span>
+        <strong id="held-item-name">즉석밥</strong>
+        <span id="held-item-hint" class="hint-sub">열린 전자레인지 안이나 서랍 빈 자리를 클릭하세요</span>
+        <button type="button" id="btn-put-back" class="mini-btn">서랍 제자리 넣기</button>
+        <button type="button" id="btn-put-back-rear" class="mini-btn">서랍 맨 뒤칸 넣기</button>
+      </div>
+
+      <div id="mw-hud-card" class="hud-card">
+        <span class="mw-title">전자레인지</span>
+        <span id="mw-state-badge" class="mw-timer">00:00 · 대기</span>
+        <button type="button" id="btn-mw-door" class="mini-btn">문 열기</button>
+        <button type="button" id="btn-mw-time5" class="mini-btn">+5초</button>
+        <button type="button" id="btn-mw-time10" class="mini-btn">+10초</button>
+        <button type="button" id="btn-mw-start" class="mini-btn accent">시작 ▷|</button>
+        <button type="button" id="btn-mw-stop" class="mini-btn">정지 □</button>
+      </div>
+    </aside>
+
+  </body>
+</html>

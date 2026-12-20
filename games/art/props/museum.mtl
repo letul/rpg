@@ -1,0 +1,18 @@
+newmtl wood
+Kd 0.48 0.31 0.18
+
+newmtl metal
+Kd 0.22 0.25 0.26
+
+newmtl stone
+Kd 0.81 0.8 0.74
+
+newmtl silver
+Kd 0.67 0.71 0.74
+
+newmtl light
+Kd 1 0.89 0.66
+
+newmtl leaf
+Kd 0.25 0.43 0.31
+

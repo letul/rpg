@@ -1,0 +1,810 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --orb-size: 440px;
+  --winner-color: #f43f5e;
+  --winner-rgb: 244, 63, 94;
+  --font-sans: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font-hand: "Nanum Pen Script", "Gaegu", "Gowun Dodum", "Segoe Print", "Ink Free", "Malgun Gothic", cursive, sans-serif;
+  --bubble-x: 46%;
+  --bubble-y: 16%;
+  --result-x: 24%;
+  --result-y: 54%;
+  --result-w: 38%;
+  --char-focus-x: 50%;
+  --char-focus-y: 42%;
+  --mobile-focus-x: 68%;
+  --mobile-focus-y: 38%;
+  --mobile-bubble-x: 28%;
+  --mobile-bubble-y: 10%;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #07091b;
+  color: #f9f5ff;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+#game-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #07091b;
+}
+
+/* 우측 상단 오디오 컨트롤 (음소거 + 볼륨 슬라이더) */
+.audio-controls {
+  position: absolute;
+  top: clamp(12px, 2vw, 20px);
+  right: clamp(12px, 2vw, 22px);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 8px;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    rgba(28, 20, 64, 0.68) 0%,
+    rgba(18, 13, 44, 0.78) 100%
+  );
+  border: 1px solid rgba(216, 180, 254, 0.34);
+  box-shadow: 0 4px 14px rgba(5, 3, 18, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.audio-mute-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(216, 180, 254, 0.14);
+  border: 1px solid rgba(233, 213, 255, 0.28);
+  border-radius: 50%;
+  color: #f5ecff;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+
+.audio-mute-btn:hover,
+.audio-mute-btn:focus-visible {
+  background: rgba(216, 180, 254, 0.28);
+  border-color: rgba(245, 232, 255, 0.7);
+  outline: none;
+  transform: scale(1.06);
+}
+
+.volume-label {
+  display: flex;
+  align-items: center;
+}
+
+.volume-slider {
+  width: clamp(64px, 8vw, 88px);
+  height: 4px;
+  accent-color: #d8b4fe;
+  cursor: pointer;
+}
+
+/* 인트로 월드 레이어: 수정구 중심 이미지 좌표(cx=50%, cy=63%)를 기준으로 장면 전체를 한 덩어리로 부드럽게 확대 */
+#world-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  transform-origin: 50% 63%;
+  transform: translate3d(0, 0, 0) scale(1);
+  z-index: 2;
+}
+
+#world-layer.hidden {
+  display: none !important;
+}
+
+#ground-wide-backdrop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+#ground-backdrop-image {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: blur(22px) brightness(0.84) saturate(1.06);
+  transform: scale(1.06);
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+#ground-container {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#ground-container.wide-feathered {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.65) 3.5%,
+    #000000 7.5%,
+    #000000 92.5%,
+    rgba(0, 0, 0, 0.65) 96.5%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.65) 3.5%,
+    #000000 7.5%,
+    #000000 92.5%,
+    rgba(0, 0, 0, 0.65) 96.5%,
+    transparent 100%
+  );
+}
+
+#orb-scene-image {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  image-rendering: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* 대기 중 수정구 내부의 은은한 빛 강도 호흡 */
+#orb-idle-glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.45;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(233, 213, 255, 0.24) 0%,
+    rgba(192, 132, 252, 0.16) 44%,
+    rgba(139, 92, 246, 0.08) 72%,
+    rgba(139, 92, 246, 0) 100%
+  );
+  mix-blend-mode: screen;
+}
+
+/* 수정구 가장자리 은은한 유리 반사 발광 */
+#orb-rim-glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    closest-side,
+    rgba(226, 232, 240, 0) 0%,
+    rgba(226, 232, 240, 0.05) 62%,
+    rgba(216, 180, 254, 0.42) 76%,
+    rgba(255, 250, 255, 0.82) 81%,
+    rgba(216, 180, 254, 0.36) 86%,
+    rgba(196, 181, 253, 0.10) 93%,
+    rgba(196, 181, 253, 0) 100%
+  );
+  mix-blend-mode: screen;
+}
+
+/* scene/intro.webp의 수정구 좌표(cx=50%, cy=63%, r=22%H)에 정확히 고정되는 입력 컨테이너 */
+#orb-anchor {
+  position: absolute;
+  left: 50%;
+  top: 63%;
+  transform: translate(-50%, -50%);
+  width: var(--orb-size);
+  height: var(--orb-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.orb-panel {
+  width: 68%;
+  height: 67%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  pointer-events: auto;
+  transition: opacity 0.32s ease, transform 0.32s ease;
+}
+
+.orb-panel.hidden {
+  display: none !important;
+}
+
+.orb-panel.fading-out {
+  opacity: 0;
+  transform: scale(0.95);
+  pointer-events: none;
+}
+
+.orb-header {
+  flex-shrink: 0;
+  text-align: center;
+  margin-bottom: clamp(2px, calc(var(--orb-size) * 0.01), 6px);
+}
+
+.orb-title {
+  font-size: clamp(11px, calc(var(--orb-size) * 0.032), 14.5px);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: rgba(243, 232, 255, 0.92);
+  text-shadow: 0 0 10px rgba(192, 132, 252, 0.55), 0 1px 3px rgba(8, 5, 20, 0.9);
+}
+
+/* 입력칸 바깥에 한 줄로 표시되는 안내 문구 */
+.orb-guide-hint {
+  margin-top: 2px;
+  font-size: clamp(9.5px, calc(var(--orb-size) * 0.025), 11.5px);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: rgba(233, 213, 255, 0.76);
+  text-shadow: 0 1px 3px rgba(8, 5, 22, 0.9);
+}
+
+/* 수정구 내부 입력 목록 영역: 항목이 많으면 목록만 스크롤됨 */
+.item-list-scroll {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, calc(var(--orb-size) * 0.014), 7px);
+  padding: 2px 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(216, 180, 254, 0.45) transparent;
+}
+
+.item-list-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.item-list-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.item-list-scroll::-webkit-scrollbar-thumb {
+  background: rgba(216, 180, 254, 0.45);
+  border-radius: 999px;
+}
+
+.item-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: clamp(25px, calc(var(--orb-size) * 0.078), 34px);
+  flex-shrink: 0;
+  padding: 0 6px 0 11px;
+  border-radius: 4px 13px 4px 13px;
+  background: linear-gradient(
+    125deg,
+    rgba(221, 194, 255, 0.22) 0%,
+    rgba(164, 124, 232, 0.12) 52%,
+    rgba(233, 213, 255, 0.20) 100%
+  );
+  border: 1px solid rgba(233, 213, 255, 0.34);
+  border-top-color: rgba(250, 244, 255, 0.58);
+  border-bottom-color: rgba(168, 130, 235, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 2px 7px rgba(13, 6, 32, 0.24);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.item-row:focus-within {
+  background: linear-gradient(
+    125deg,
+    rgba(230, 207, 255, 0.30) 0%,
+    rgba(178, 138, 244, 0.18) 52%,
+    rgba(242, 228, 255, 0.28) 100%
+  );
+  border-color: rgba(245, 234, 255, 0.76);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.38),
+    0 0 12px rgba(216, 180, 254, 0.34);
+}
+
+.item-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: clamp(11.5px, calc(var(--orb-size) * 0.035), 15px);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 3px rgba(10, 4, 26, 0.92), 0 0 8px rgba(192, 132, 252, 0.35);
+  user-select: text;
+}
+
+.item-input::placeholder {
+  color: rgba(235, 220, 255, 0.38);
+  font-weight: 400;
+  text-shadow: none;
+}
+
+.delete-row-btn {
+  flex-shrink: 0;
+  width: clamp(19px, calc(var(--orb-size) * 0.052), 24px);
+  height: clamp(19px, calc(var(--orb-size) * 0.052), 24px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  color: rgba(238, 224, 255, 0.68);
+  font-size: clamp(13px, calc(var(--orb-size) * 0.038), 17px);
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.delete-row-btn:hover,
+.delete-row-btn:focus-visible {
+  color: #ffffff;
+  background: rgba(233, 213, 255, 0.22);
+  outline: none;
+  transform: scale(1.08);
+}
+
+.validation-msg {
+  flex-shrink: 0;
+  min-height: clamp(14px, calc(var(--orb-size) * 0.042), 18px);
+  margin: 1px 0;
+  font-size: clamp(10px, calc(var(--orb-size) * 0.029), 13px);
+  font-weight: 500;
+  color: #ffd8b8;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(9, 4, 24, 0.95), 0 0 8px rgba(251, 146, 60, 0.45);
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.validation-msg.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.orb-actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, calc(var(--orb-size) * 0.022), 10px);
+  width: 90%;
+  margin-top: 1px;
+}
+
+.glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: clamp(26px, calc(var(--orb-size) * 0.08), 35px);
+  padding: 0 clamp(9px, calc(var(--orb-size) * 0.032), 15px);
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: clamp(11px, calc(var(--orb-size) * 0.033), 14px);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #fdfaff;
+  cursor: pointer;
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.item-count-badge {
+  font-size: clamp(9.5px, calc(var(--orb-size) * 0.027), 12px);
+  font-weight: 500;
+  color: rgba(235, 218, 255, 0.86);
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(216, 180, 254, 0.16);
+  border: 1px solid rgba(233, 213, 255, 0.24);
+  letter-spacing: 0.02em;
+}
+
+.glass-btn:disabled,
+.glass-btn.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.glass-btn.secondary-btn {
+  flex: 1 1 auto;
+  background: linear-gradient(
+    135deg,
+    rgba(208, 176, 255, 0.22) 0%,
+    rgba(142, 102, 212, 0.16) 100%
+  );
+  border: 1px solid rgba(230, 207, 255, 0.42);
+  text-shadow: 0 1px 3px rgba(12, 5, 30, 0.88);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.glass-btn.primary-btn {
+  flex: 1.1 1 auto;
+  background: linear-gradient(
+    135deg,
+    rgba(226, 192, 255, 0.40) 0%,
+    rgba(176, 118, 248, 0.32) 55%,
+    rgba(240, 214, 255, 0.42) 100%
+  );
+  border: 1px solid rgba(245, 230, 255, 0.68);
+  text-shadow: 0 1px 4px rgba(16, 6, 38, 0.9), 0 0 10px rgba(216, 180, 254, 0.6);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.44),
+    0 0 14px rgba(192, 132, 252, 0.34);
+}
+
+.glass-btn:hover:not(:disabled),
+.glass-btn:focus-visible:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(255, 248, 255, 0.88);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.52),
+    0 0 18px rgba(216, 180, 254, 0.50);
+  outline: none;
+}
+
+.glass-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ==========================================================================
+   결과 화면 (Result Scene):
+   - 인물과 배경이 함께 있는 원소별 고해상도 일러스트(assets/*.webp, 1672x941) 원본 구도 보존
+   - 대사는 인물 옆 작은 말풍선
+   - 당첨 문자열은 반대편 풍경에 큰 한글 손글씨 (글씨 뒤에만 반투명 흰색 + 국소 블러)
+   - 좁은 모바일에서는 결과를 그림 아래에 배치하여 얼굴과 손을 보호
+   ========================================================================== */
+.result-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 8;
+  overflow: hidden;
+  background-color: #0b091e;
+}
+
+.result-scene.hidden {
+  display: none !important;
+}
+
+.result-art-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.result-art-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(26px) brightness(0.75) saturate(1.1);
+  transform: scale(1.08);
+  pointer-events: none;
+  user-select: none;
+}
+
+.result-art-image {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--char-focus-x) var(--char-focus-y);
+  display: block;
+  image-rendering: auto;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+
+/* 인물 옆 작은 말풍선 */
+.result-speech-bubble {
+  position: absolute;
+  left: var(--bubble-x);
+  top: var(--bubble-y);
+  transform: translate(-50%, -50%);
+  max-width: clamp(190px, 23vw, 295px);
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 6px 20px rgba(14, 9, 34, 0.26),
+    0 0 16px rgba(var(--winner-rgb), 0.30);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.result-speech-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  width: 13px;
+  height: 13px;
+  background: rgba(255, 255, 255, 0.88);
+  border-right: 1.5px solid rgba(255, 255, 255, 0.94);
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.94);
+}
+
+/* 인물 방향 꼬리 */
+.result-speech-bubble[data-tail="left"]::after {
+  left: 24px;
+  transform: rotate(52deg) skew(8deg, 8deg);
+}
+
+.result-speech-bubble[data-tail="right"]::after {
+  right: 24px;
+  transform: rotate(38deg) skew(8deg, 8deg);
+}
+
+.result-dialogue-text {
+  font-family: var(--font-sans);
+  font-size: clamp(13px, 1.18vw, 16px);
+  font-weight: 600;
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+  color: #24193c;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 반대편 풍경에 놓이는 결과 영역 (forest·fire·moon·wind·butterfly는 오른쪽, 나머지는 왼쪽) */
+.result-overlay-area {
+  position: absolute;
+  left: var(--result-x);
+  top: var(--result-y);
+  width: var(--result-w);
+  max-width: min(500px, 44vw);
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.result-panel-inner {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 2vh, 22px);
+  pointer-events: auto;
+}
+
+/* 글씨 뒤에만 적용되는 반투명 흰색과 부드러운 국소 블러 */
+.result-winner-card {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: clamp(12px, 1.8vh, 20px) clamp(20px, 2.4vw, 34px);
+  border-radius: 26px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.64) 68%,
+    rgba(255, 255, 255, 0.42) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  box-shadow:
+    0 8px 32px rgba(255, 255, 255, 0.38),
+    0 6px 24px rgba(15, 10, 38, 0.18),
+    0 0 26px rgba(var(--winner-rgb), 0.26);
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
+}
+
+/* 큰 한글 손글씨 당첨 문구 (긴 한글과 공백 없는 문자열도 줄바꿈) */
+.winner-name {
+  display: block;
+  max-width: 100%;
+  font-family: var(--font-hand);
+  font-size: clamp(32px, 3.8vw, 56px);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: 0.02em;
+  color: #1c1235;
+  text-align: center;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.92),
+    0 0 14px rgba(255, 255, 255, 0.85),
+    0 2px 10px rgba(var(--winner-rgb), 0.35);
+}
+
+.result-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(100%, 300px);
+}
+
+.result-btn {
+  height: 38px;
+  padding: 0 18px;
+  font-size: 14px;
+  background: linear-gradient(
+    135deg,
+    rgba(30, 22, 62, 0.76) 0%,
+    rgba(20, 14, 46, 0.84) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.56) !important;
+  box-shadow:
+    0 4px 16px rgba(8, 5, 24, 0.38),
+    0 0 14px rgba(var(--winner-rgb), 0.32) !important;
+}
+
+.result-btn.primary-btn {
+  background: linear-gradient(
+    135deg,
+    rgba(var(--winner-rgb), 0.78) 0%,
+    rgba(36, 22, 74, 0.86) 100%
+  ) !important;
+  border-color: rgba(255, 255, 255, 0.78) !important;
+}
+
+/* 좁은 모바일 및 세로 화면: 결과를 그림 아래에 두고 얼굴과 손을 보호 */
+@media (max-width: 760px), (max-aspect-ratio: 95/100) {
+  .result-scene {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(180deg, #0d0a22 0%, #130e31 100%);
+  }
+
+  .result-art-stage {
+    flex: 1 1 62%;
+    min-height: 54%;
+    width: 100%;
+  }
+
+  .result-art-image {
+    object-fit: cover;
+    object-position: var(--mobile-focus-x) var(--mobile-focus-y);
+  }
+
+  .result-speech-bubble {
+    left: var(--mobile-bubble-x);
+    top: var(--mobile-bubble-y);
+    transform: translate(-50%, 0);
+    max-width: min(74vw, 250px);
+    padding: 7px 13px;
+  }
+
+  .result-dialogue-text {
+    font-size: clamp(12px, 3.3vw, 14px);
+  }
+
+  .result-overlay-area {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+    padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(
+      180deg,
+      rgba(16, 12, 38, 0.86) 0%,
+      rgba(11, 8, 28, 0.96) 100%
+    );
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 -8px 24px rgba(6, 4, 18, 0.55);
+  }
+
+  .result-panel-inner {
+    gap: 12px;
+  }
+
+  .result-winner-card {
+    max-width: 92vw;
+    padding: 10px 20px;
+  }
+
+  .winner-name {
+    font-size: clamp(26px, 7.2vw, 38px);
+  }
+}
+
+/* 고해상도 효과 캔버스 (문양 구슬 회전 + 유리 반사광 + 당첨 원소색 안개 전환) */
+#fx-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
+}
