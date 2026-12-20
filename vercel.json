@@ -1,0 +1,4 @@
+{
+  "buildCommand": "node scripts/lulin-build.mjs",
+  "outputDirectory": "web-dist"
+}

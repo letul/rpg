@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MOONLIT TAROT LIBRARY | 달빛 타로 서재</title>
+  <meta name="description" content="실물 타로카드와 디지털 타로 해설을 연결하는 인터랙티브 타로 서재. 현실에서 직접 뽑은 카드를 등록하여 깊은 이야기를 읽어보세요.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231B365D'/><circle cx='45' cy='45' r='38' fill='%23F2EEE4'/><circle cx='58' cy='40' r='30' fill='%231B365D'/></svg>">
+</head>
+<body>
+  <!-- Ambient Background Multi-Layers (Canvas, Mist, Pattern) -->
+  <div class="bg-mist-layer"></div>
+  <div class="bg-pattern-layer"></div>
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="site-header">
+    <div class="header-container">
+      <div class="logo-group" onclick="window.__moonlitApp && window.__moonlitApp.switchView('reading')">
+        <div class="logo-moon-emblem" aria-hidden="true"></div>
+        <div class="logo-text-wrap">
+          <h1>MOONLIT TAROT</h1>
+          <p>달빛 타로 서재 · 月光書齋</p>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <button class="nav-btn active" data-view="reading">
+          <span>🂠</span> <span class="label">타로 리딩</span>
+        </button>
+        <button class="nav-btn" data-view="codex">
+          <span>📖</span> <span class="label">타로 도감</span>
+        </button>
+        <button class="nav-btn" data-view="archive">
+          <span>📜</span> <span class="label">타로 서고 (기록)</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="reset-session-btn" class="aux-btn header-reset-btn" type="button" title="새 상담 (전체 초기화)">
+          <span>↺</span> <span class="reset-label">새 상담</span>
+        </button>
+        <button id="sound-toggle-btn" class="sound-toggle-btn" type="button" title="달빛 배경 선율 토글">
+          <span>♬</span> <span class="sound-label">달빛 선율 켜기</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="content-wrapper">
+    <!-- VIEW 1: READING SPACE (HERO) -->
+    <section id="view-reading" class="view-section active">
+      <div class="hero-library-banner">
+        <div class="hero-subtitle-badge">
+          <span>✦</span> MOONLIT TAROT · 달빛 타로 서재 <span>✦</span>
+        </div>
+        <h2 class="hero-title">
+          달빛 아래 펼쳐지는 <span>당신의 이야기</span>
+        </h2>
+        <p class="hero-description desktop-only-intro">
+          현실에서 직접 뽑은 실물 카드를 등록하고, 그 카드가 당신의 질문에 건네는 명쾌하고 깊은 이야기를 확인해보세요.<br>
+          단순한 상징 나열을 넘어 당신의 질문에 직접 답하고, 카드 간의 연결과 현실적인 삶의 조언을 하나의 이야기로 엮어드립니다.
+        </p>
+        <details class="mobile-usage-guide">
+          <summary class="mobile-usage-summary"><span>ⓘ</span> 사용 방법 및 서재 안내 보기</summary>
+          <div class="mobile-usage-body">
+            1. <strong>질문 입력:</strong> 마음의 화두나 궁금한 상황을 적거나 추천 질문을 선택하세요.<br>
+            2. <strong>배열법 선택:</strong> 과거·현재·미래 등 스프레드를 선택하거나 미선택(자유 배열)으로 진행하세요.<br>
+            3. <strong>실물 카드 등록:</strong> 현실에서 직접 뽑은 카드를 78장 목록에서 찾아 등록하고 정·역방향을 지정하세요.<br>
+            4. <strong>해석 보기:</strong> 하단 버튼을 누르면 등록한 카드와 질문에 맞춘 타로 해석을 보여드립니다.
+          </div>
+        </details>
+      </div>
+
+      <div class="celestial-section-divider" aria-hidden="true">
+        <img src="assets/ui-section-divider.jpg" alt="" class="section-divider-img">
+      </div>
+
+      <!-- STALE READING NOTICE BANNER (Shown when input changes after reading) -->
+      <div id="stale-reading-banner" class="stale-reading-banner" style="display: none;">
+        <div class="stale-banner-text">
+          <span>✦</span>
+          <span id="stale-banner-msg">질문·카드·순서·방향·배열이 변경되어 새 입력을 기준으로 로컬 해석이 즉시 갱신되었습니다.</span>
+        </div>
+        <div class="stale-banner-actions">
+          <button type="button" id="re-run-reading-btn" class="gold-pill-btn stale-action-btn">다시 해석하기</button>
+        </div>
+      </div>
+
+      <!-- STEP PROGRESS TRACKER -->
+      <nav class="steps-tracker" aria-label="리딩 진행 단계">
+        <div class="step-track-item active" id="step-track-1" data-step="1">
+          <span class="step-indicator">●</span>
+          <span class="step-label">STEP 01 마음의 화두</span>
+        </div>
+        <div class="step-track-connector"></div>
+        <div class="step-track-item" id="step-track-2" data-step="2">
+          <span class="step-indicator">○</span>
+          <span class="step-label">STEP 02 스프레드 선택</span>
+        </div>
+        <div class="step-track-connector"></div>
+        <div class="step-track-item" id="step-track-3" data-step="3">
+          <span class="step-indicator">○</span>
+          <span class="step-label">STEP 03 실물 카드 등록</span>
+        </div>
+        <div class="step-track-connector"></div>
+        <div class="step-track-item" id="step-track-4" data-step="4">
+          <span class="step-indicator">○</span>
+          <span class="step-label">STEP 04 해석</span>
+        </div>
+      </nav>
+
+      <!-- STEP 1: QUESTION INPUT -->
+      <div class="ritual-card-panel" id="panel-step-1">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="step-num-pill">I</span>
+            <div>
+              <div class="panel-title">마음의 화두(話頭) 입력</div>
+              <div class="panel-desc">지금 서재에 묻고 싶은 당신의 질문과 배경 설명을 적어주세요.</div>
+            </div>
+          </div>
+          <button type="button" id="toggle-step1-btn" class="panel-collapse-btn" aria-expanded="true">접기 ▴</button>
+        </div>
+        <div id="step1-summary-bar" class="panel-collapsed-summary" style="display: none;">
+          <span id="step1-summary-text" class="collapsed-summary-text">질문 미입력 (기본 흐름 질문으로 해석)</span>
+          <button type="button" id="edit-step1-btn" class="summary-edit-btn">수정</button>
+        </div>
+        <div id="step1-body-wrap" class="panel-collapsible-body">
+          <div class="question-input-wrap">
+            <textarea id="question-input" class="question-textarea" placeholder="예: 이번에 내가 선택한 길은 나에게 어떤 의미일까? 새로운 시작을 앞두고 마주할 흐름이 궁금합니다." rows="2"></textarea>
+          </div>
+          <div class="additional-input-wrap" style="margin-bottom: 0.75rem;">
+            <input type="text" id="additional-context-input" class="additional-context-input" placeholder="추가 설명 (선택 · 현재 상황이나 맥락 입력)">
+          </div>
+          <div class="question-chips">
+            <span class="chips-label">추천 질문:</span>
+            <button type="button" class="chip-btn" data-prompt="이번에 내가 선택한 길은 나에게 어떤 의미일까?">인생의 갈림길</button>
+            <button type="button" class="chip-btn" data-prompt="이번 이직과 새로운 커리어 도전은 어떤 흐름으로 이어질까?">이직과 진로</button>
+            <button type="button" class="chip-btn" data-prompt="그 사람과 나 사이의 관계와 보이지 않는 속마음은 어떠할까?">인연과 관계</button>
+            <button type="button" class="chip-btn" data-prompt="앞으로의 재정 상황과 안정을 위해 내가 품어야 할 태도는 무엇일까?">금전과 풍요</button>
+            <button type="button" class="chip-btn" data-prompt="지금 내 마음이 겪고 있는 혼란을 어떻게 다스려야 할까?">마음의 치유</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="celestial-section-divider" aria-hidden="true">
+        <img src="assets/ui-section-divider.jpg" alt="" class="section-divider-img">
+      </div>
+
+      <!-- STEP 2: SPREAD SELECTION -->
+      <div class="ritual-card-panel" id="panel-step-2">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="step-num-pill">II</span>
+            <div>
+              <div class="panel-title">스프레드 배열법 선택</div>
+              <div class="panel-desc">질문의 성격에 어울리는 배열법을 직접 선택하세요. 배열법을 선택하지 않고 아래에서 카드를 바로 추가하면 ‘자유 배열’로 처리됩니다.</div>
+            </div>
+          </div>
+          <div class="spread-toolbar">
+            <span id="spread-selection-status" class="spread-selection-status">현재 상태: 미선택 (자유 배열 가능)</span>
+            <button type="button" id="deselect-spread-btn" class="aux-btn" style="display: none;">
+              <span>✕</span> 선택 해제
+            </button>
+            <button type="button" id="toggle-step2-btn" class="panel-collapse-btn" aria-expanded="true">접기 ▴</button>
+          </div>
+        </div>
+
+        <div id="step2-summary-bar" class="panel-collapsed-summary" style="display: none;">
+          <span id="step2-summary-text" class="collapsed-summary-text">미선택 (자유 배열)</span>
+          <div class="summary-actions-group">
+            <button type="button" id="summary-deselect-spread-btn" class="summary-sub-btn" style="display: none;">선택 해제</button>
+            <button type="button" id="edit-step2-btn" class="summary-edit-btn">변경</button>
+          </div>
+        </div>
+
+        <div id="step2-body-wrap" class="panel-collapsible-body">
+
+        <div id="spread-grid" class="spread-grid">
+          <!-- 1장 리딩 -->
+          <div class="spread-card" data-spread-id="SPREAD_1" tabindex="0" role="button" aria-pressed="false">
+            <div class="spread-card-header">
+              <div class="spread-card-title">1장 리딩</div>
+              <span class="spread-count-badge">1장</span>
+            </div>
+            <div class="spread-card-desc">오늘의 화두와 나침반</div>
+            <div class="spread-card-positions">
+              <div>• 오늘의 화두</div>
+            </div>
+          </div>
+
+          <!-- 3장 - 과거 / 현재 / 미래 (초기 미선택) -->
+          <div class="spread-card" data-spread-id="SPREAD_3_TIME" tabindex="0" role="button" aria-pressed="false">
+            <div class="spread-card-header">
+              <div class="spread-card-title">3장 - 과거 / 현재 / 미래</div>
+              <span class="spread-count-badge">3장</span>
+            </div>
+            <div class="spread-card-desc">시간의 강물과 흐름</div>
+            <div class="spread-card-positions">
+              <div>• 과거</div>
+              <div>• 현재</div>
+              <div>• 미래</div>
+            </div>
+          </div>
+
+          <!-- 3장 - 상황 / 장애물 / 조언 -->
+          <div class="spread-card" data-spread-id="SPREAD_3_SITUATION" tabindex="0" role="button" aria-pressed="false">
+            <div class="spread-card-header">
+              <div class="spread-card-title">3장 - 상황 / 장애물 / 조언</div>
+              <span class="spread-count-badge">3장</span>
+            </div>
+            <div class="spread-card-desc">상황의 삼위일체 분석</div>
+            <div class="spread-card-positions">
+              <div>• 상황</div>
+              <div>• 장애물</div>
+              <div>• 조언</div>
+            </div>
+          </div>
+
+          <!-- 3장 - 나 / 상대 / 관계 -->
+          <div class="spread-card" data-spread-id="SPREAD_3_RELATION" tabindex="0" role="button" aria-pressed="false">
+            <div class="spread-card-header">
+              <div class="spread-card-title">3장 - 나 / 상대 / 관계</div>
+              <span class="spread-count-badge">3장</span>
+            </div>
+            <div class="spread-card-desc">인연과 상호 작용</div>
+            <div class="spread-card-positions">
+              <div>• 나</div>
+              <div>• 상대</div>
+              <div>• 관계</div>
+            </div>
+          </div>
+
+          <!-- 5장 - 깊은 이야기 -->
+          <div class="spread-card" data-spread-id="SPREAD_5_DEEP" tabindex="0" role="button" aria-pressed="false">
+            <div class="spread-card-header">
+              <div class="spread-card-title">5장 - 깊은 이야기</div>
+              <span class="spread-count-badge">5장</span>
+            </div>
+            <div class="spread-card-desc">심층 5단계 종합 서사</div>
+            <div class="spread-card-positions">
+              <div>• 현재 상황</div>
+              <div>• 과거 원인</div>
+              <div>• 숨겨진 영향</div>
+              <div>• 앞으로 흐름</div>
+              <div>• 조언</div>
+            </div>
+          </div>
+
+          <!-- 5장 - 커리어 -->
+          <div class="spread-card" data-spread-id="SPREAD_5_CAREER" tabindex="0" role="button" aria-pressed="false">
+            <div class="spread-card-header">
+              <div class="spread-card-title">5장 - 커리어</div>
+              <span class="spread-count-badge">5장</span>
+            </div>
+            <div class="spread-card-desc">직업·진로·성취 나침반</div>
+            <div class="spread-card-positions">
+              <div>• 현재 직업</div>
+              <div>• 강점</div>
+              <div>• 장애물</div>
+              <div>• 기회</div>
+              <div>• 조언</div>
+            </div>
+          </div>
+
+          <!-- 직접 배치 -->
+          <div class="spread-card" data-spread-id="SPREAD_CUSTOM" tabindex="0" role="button" aria-pressed="false">
+            <div class="spread-card-header">
+              <div class="spread-card-title">직접 배치 (자유 배열)</div>
+              <span class="spread-count-badge">자유</span>
+            </div>
+            <div class="spread-card-desc">1~10장 자유 선택 배치</div>
+            <div class="spread-card-positions">
+              <div>• 첫 번째 카드, 두 번째 카드…</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DIRECT PLACEMENT COUNT SELECTOR PANEL -->
+        <div id="custom-count-panel" class="custom-count-panel" style="display: none;">
+          <div class="custom-count-header">
+            <div class="custom-count-title">✦ 몇 장의 카드를 배치할까요?</div>
+            <div class="custom-count-desc">1장부터 10장까지 원하시는 카드 수를 선택하거나 아래에서 카드를 자유롭게 추가하세요.</div>
+          </div>
+          <div class="custom-count-btns-group">
+            <button type="button" class="count-btn" data-count="1">1</button>
+            <button type="button" class="count-btn" data-count="2">2</button>
+            <button type="button" class="count-btn" data-count="3">3</button>
+            <button type="button" class="count-btn" data-count="4">4</button>
+            <button type="button" class="count-btn" data-count="5">5</button>
+            <button type="button" class="count-btn" data-count="6">6</button>
+            <button type="button" class="count-btn" data-count="7">7</button>
+            <button type="button" class="count-btn" data-count="8">8</button>
+            <button type="button" class="count-btn" data-count="9">9</button>
+            <button type="button" class="count-btn" data-count="10">10</button>
+          </div>
+        </div>
+
+        <!-- SPREAD MISMATCH WARNING BANNER (When existing registered cards conflict with newly chosen spread) -->
+        <div id="spread-mismatch-banner" class="spread-mismatch-banner" style="display: none;">
+          <div class="mismatch-text" id="spread-mismatch-text"></div>
+          <div class="mismatch-actions" id="spread-mismatch-actions"></div>
+        </div>
+        </div>
+      </div>
+
+      <div class="celestial-section-divider" aria-hidden="true">
+        <img src="assets/ui-section-divider.jpg" alt="" class="section-divider-img">
+      </div>
+
+      <!-- STEP 3: PHYSICAL CARD ASSIGNMENT SLOTS -->
+      <div class="ritual-card-panel" id="panel-step-3">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="step-num-pill">III</span>
+            <div>
+              <div class="panel-title">실물 카드 등록 & 정·역방향 지정</div>
+              <div class="panel-desc">현실에서 직접 뽑은 카드를 서첩에서 찾아 등록하고 정·역방향을 설정하세요. (임의 무작위 추첨 없이 등록하신 실물 카드만 해석합니다.)</div>
+            </div>
+          </div>
+          <div class="slot-toolbar">
+            <button type="button" id="add-free-card-btn" class="gold-pill-btn">
+              <span>＋</span> 카드 추가
+            </button>
+            <button type="button" id="clear-slots-btn" class="aux-btn">
+              <span>✕</span> 모두 비우기
+            </button>
+            <button type="button" id="full-reset-btn" class="aux-btn">
+              <span>↺</span> 초기화
+            </button>
+          </div>
+        </div>
+
+        <div id="slots-container" class="slots-container">
+          <!-- Dynamic card slots or empty guidance rendered here -->
+        </div>
+
+        <div class="desktop-reading-cta-wrap" style="text-align: center; margin-top: 1.5rem;">
+          <div id="reading-btn-status-hint" class="reading-btn-status-hint">실물 카드를 등록해 주세요</div>
+          <button type="button" id="begin-reading-btn" class="begin-reading-btn" disabled>
+            <span>✦</span> 카드 해석 보기 <span>✦</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MOBILE STICKY BOTTOM ACTION BAR (Hidden when modal or keyboard is active) -->
+      <div id="mobile-sticky-action-bar" class="mobile-sticky-action-bar">
+        <div class="mobile-sticky-status">
+          <span id="mobile-sticky-count-text" class="sticky-count-text">0장 등록</span>
+          <span id="mobile-sticky-reason-text" class="sticky-reason-text">배열법 선택 또는 카드를 추가하세요</span>
+        </div>
+        <button type="button" id="mobile-begin-reading-btn" class="gold-pill-btn mobile-sticky-cta-btn" disabled>
+          카드 해석 보기
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: READING RITUAL LOADING SCREEN -->
+    <section id="view-ritual" class="view-section">
+      <div class="ritual-loading-screen">
+        <div class="ritual-orb-container">
+          <div class="ritual-ring-outer"></div>
+          <div class="ritual-ring-inner"></div>
+          <div class="ritual-orb"></div>
+        </div>
+        <div id="ritual-loading-text" class="ritual-loading-text">
+          달빛 아래 카드의 기운을 살피는 중입니다...
+        </div>
+        <div class="ritual-subtext">
+          원소의 조화와 숫자의 흐름, 그리고 카드 사이의 대화를 하나의 이야기로 엮고 있습니다.
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: RESULTS VIEW -->
+    <section id="view-results" class="view-section">
+      <div id="results-content-container">
+        <!-- Rendered dynamically by TarotInterpretationEngine & app.js -->
+      </div>
+    </section>
+
+    <!-- VIEW 4: CARD CODEX (도감) -->
+    <section id="view-codex" class="view-section">
+      <div class="hero-library-banner" style="margin-bottom: 2rem;">
+        <h2 class="hero-title">타로 <span>도감</span> (78장의 서첩)</h2>
+        <p class="hero-description">
+          별빛과 달빛으로 빚어진 78장의 타로 카드 원화와 상징, 정·역방향의 지혜를 감상하세요. 카드를 누르면 상세한 해석을 살필 수 있습니다.
+        </p>
+      </div>
+
+      <div class="modal-filter-bar" style="border-radius: 12px; margin-bottom: 1.5rem;">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="codex-search-input" class="card-search-input" placeholder="카드 이름이나 키워드를 검색하세요 (예: 교황, 대사제, 시종, 페이지, 펜타클, 코인)">
+        </div>
+        <div class="filter-tabs-group">
+          <button type="button" class="codex-tab-btn filter-tab-btn active" data-filter="ALL">전체 (78)</button>
+          <button type="button" class="codex-tab-btn filter-tab-btn" data-filter="MAJOR">메이저 (22)</button>
+          <button type="button" class="codex-tab-btn filter-tab-btn" data-filter="WANDS">완드 (14)</button>
+          <button type="button" class="codex-tab-btn filter-tab-btn" data-filter="CUPS">컵 (14)</button>
+          <button type="button" class="codex-tab-btn filter-tab-btn" data-filter="SWORDS">소드 (14)</button>
+          <button type="button" class="codex-tab-btn filter-tab-btn" data-filter="PENTACLES">펜타클 (14)</button>
+        </div>
+      </div>
+
+      <div id="codex-cards-grid" class="modal-cards-grid" style="max-height: none;">
+        <!-- 78 Cards rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- VIEW 5: TAROT ARCHIVE (서고) -->
+    <section id="view-archive" class="view-section">
+      <div class="hero-library-banner" style="margin-bottom: 2rem;">
+        <h2 class="hero-title">달빛 서고 <span>(기록)</span></h2>
+        <p class="hero-description">
+          당신이 서재를 찾아 저장해 두었던 이전의 리딩 기록들입니다. 기록을 불러오면 당시의 질문과 스프레드 배열, 카드를 그대로 복원할 수 있습니다.
+        </p>
+      </div>
+
+      <div id="archive-empty-notice" style="text-align: center; padding: 4rem; color: var(--color-text-muted); display: none;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">📜</div>
+        <p>아직 서고에 보관된 리딩 기록이 없습니다.<br>리딩을 완료하시면 이곳에 기록되며 언제든 불러올 수 있습니다.</p>
+      </div>
+
+      <div id="archive-grid" class="archive-grid">
+        <!-- Saved reading cards rendered here -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- CARD PICKER MODAL -->
+  <div id="card-picker-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="picker-modal-title">
+    <div class="modal-card-selector">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 id="picker-modal-title">실물 카드 찾기</h3>
+          <p id="picker-modal-subtitle">현실에서 뽑으신 실물 카드와 동일한 카드를 검색하거나 분류에서 선택하세요.</p>
+        </div>
+        <button type="button" id="picker-close-btn" class="modal-close-btn" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-filter-bar">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="picker-search-input" class="card-search-input" placeholder="카드 이름 검색 (예: 바보, 광대, 교황, 대사제, 시종, 페이지, 펜타클, 코인)...">
+        </div>
+        <div class="filter-tabs-group">
+          <button type="button" class="picker-tab-btn filter-tab-btn active" data-filter="ALL">전체</button>
+          <button type="button" class="picker-tab-btn filter-tab-btn" data-filter="MAJOR">메이저</button>
+          <button type="button" class="picker-tab-btn filter-tab-btn" data-filter="WANDS">완드</button>
+          <button type="button" class="picker-tab-btn filter-tab-btn" data-filter="CUPS">컵</button>
+          <button type="button" class="picker-tab-btn filter-tab-btn" data-filter="SWORDS">소드</button>
+          <button type="button" class="picker-tab-btn filter-tab-btn" data-filter="PENTACLES">펜타클</button>
+        </div>
+      </div>
+
+      <div id="picker-cards-grid" class="modal-cards-grid">
+        <!-- Rendered Cards -->
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD DETAIL MODAL -->
+  <div id="card-detail-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div class="modal-card-selector" style="max-width: 920px;">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 id="detail-modal-title">타로 카드 상세 서첩</h3>
+          <p>카드의 고유한 상징과 정·역방향 핵심 의미</p>
+        </div>
+        <button type="button" id="detail-close-btn" class="modal-close-btn" aria-label="닫기">✕</button>
+      </div>
+      <div id="card-detail-content" class="card-detail-scroll-area">
+        <!-- Detailed card content -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/moonlit-app.bundle.js"></script>
+</body>
+</html>

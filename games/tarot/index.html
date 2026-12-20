@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>신비로운 타로 운세뽑기 | LETUL TAROT · 별들의 조언</title>
+  <link rel="icon" type="image/png" href="assets/icons/app-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 천문대 배경(observatory.webp) & 은하수 성운 & 별빛 캔버스 -->
+  <div class="observatory-backdrop" aria-hidden="true"></div>
+  <div class="milky-way-backdrop" aria-hidden="true"></div>
+  <div class="aurora-layer" aria-hidden="true"></div>
+  <canvas id="star-canvas" aria-hidden="true"></canvas>
+
+  <!-- 상단 글로벌 헤더 -->
+  <header class="global-header">
+    <div class="logo-area" title="처음 화면으로 돌아가기" role="button" tabindex="0">
+      <span class="logo-icon">☾</span>
+      <div class="logo-text-group">
+        <span class="logo-title">LETUL TAROT</span>
+        <small class="logo-sub">별빛이 전하는 마음의 이야기</small>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button id="btn-catalog-modal" class="header-btn-guide" type="button" title="78장 타로 카드 도감 열기">🃏 카드 도감 · 78</button>
+      <button id="btn-guide-modal" class="header-btn-guide" type="button" title="타로 해석 가이드북 열기">📖 가이드북</button>
+      <button id="btn-sound-toggle" class="header-btn-guide tl-quiet" type="button" aria-pressed="true" title="배경음악 및 효과음 켜기/끄기">♫ 소리 켜짐</button>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       SCREEN 1: 시작 화면 (질문 입력 · 배열 · 추천 질문 · 상담 방식 · 5대 운세 테마 · 사운드 조절)
+       ========================================================================== -->
+  <main id="screen-category" class="screen active tl">
+    <!-- 상단 히어로 -->
+    <div class="category-hero tl-hero">
+      <p class="mystic-subtitle tl-kicker">YOUR QUESTION, YOUR CONSTELLATION</p>
+      <h1 class="hero-main-title">별빛에 비친 카드가 들려주는 <span>신비로운 속삭임</span></h1>
+      <p class="hero-desc">마음에 머무는 질문을 적고, 천문대의 별빛 아래에서 당신의 카드를 직접 골라보세요.</p>
+    </div>
+
+    <!-- 가로 화면 분할 래퍼 (PC에서는 기존 수직 배치 유지, 모바일 가로 화면에서는 좌:질문/설정 · 우:상담모드/테마 2열 배치) -->
+    <div class="tl-landscape-split">
+    <!-- 나만의 질문 직접 입력 및 배열 옵션 패널 -->
+    <section class="custom-question-card tl-question" aria-label="질문 및 카드 배열 설정">
+      <form id="question-form" onsubmit="return false;">
+        <label class="tl-label" for="custom-topic-input">오늘, 별들에게 묻고 싶은 이야기</label>
+        <div class="custom-input-group tl-input-row">
+          <input type="text" id="custom-topic-input" class="custom-topic-input"
+                 aria-label="궁금한 질문 입력"
+                 placeholder="궁금한 질문을 직접 입력하세요" maxlength="1000" autocomplete="off">
+          <button id="btn-custom-start" class="btn-custom-submit tl-gold" type="submit">
+            카드 섞기 <span>✦</span>
+          </button>
+        </div>
+
+        <!-- 카드 배열(1·3·5장 / 질문별 1장 배정) 및 역방향 옵션 -->
+        <div class="custom-options-bar tl-options">
+          <label for="spread-select">카드 배열</label>
+          <select id="spread-select" class="spread-select">
+            <option value="1">한 장 · 오늘의 메시지</option>
+            <option value="3">세 장 · 현재 / 흐름 / 조언</option>
+            <option value="5" selected>다섯 장 · 깊이 있는 이야기</option>
+            <option value="per_question">질문별 1장 배정 (다중 질문)</option>
+          </select>
+
+          <label class="tl-check option-checkbox-label" for="reverse-checkbox">
+            <input type="checkbox" id="reverse-checkbox" checked>
+            <span>역방향 포함</span>
+          </label>
+
+          <p id="category-input-status" class="category-input-status" role="status" aria-live="polite">
+            질문을 적거나 아래 운세 테마를 선택해 주세요.
+          </p>
+        </div>
+      </form>
+
+      <!-- 질문별 1장 배정 모드 입력창 (기존 다중 질문 기능 보존) -->
+      <div id="multi-question-builder" class="multi-question-builder hidden">
+        <div class="multi-q-head">
+          <span>✦ 질문마다 카드 1장씩 정확히 배정됩니다 (최대 5개 질문)</span>
+          <button type="button" id="btn-add-subquestion" class="btn-add-subquestion">+ 질문 칸 추가</button>
+        </div>
+        <div id="multi-question-inputs" class="multi-question-inputs">
+          <div class="multi-q-row">
+            <span class="multi-q-badge">1번째 카드 질문</span>
+            <input type="text" class="multi-q-input" data-q-index="0" placeholder="첫 번째 카드에 배정할 질문을 입력하세요" maxlength="250">
+          </div>
+          <div class="multi-q-row">
+            <span class="multi-q-badge">2번째 카드 질문</span>
+            <input type="text" class="multi-q-input" data-q-index="1" placeholder="두 번째 카드에 배정할 질문을 입력하세요" maxlength="250">
+          </div>
+          <div class="multi-q-row">
+            <span class="multi-q-badge">3번째 카드 질문</span>
+            <input type="text" class="multi-q-input" data-q-index="2" placeholder="세 번째 카드에 배정할 질문을 입력하세요 (선택)" maxlength="250">
+          </div>
+        </div>
+      </div>
+
+      <!-- 부가 설정: 추천 질문 칩 (모바일 가로 화면에서는 접고 펼칠 수 있게 구성) -->
+      <details id="extra-suggestions-details" class="tl-extra-details" open>
+        <summary class="tl-extra-summary">추천 질문 펼치기 / 접기</summary>
+        <div class="custom-quick-tags tl-suggestions">
+          <span class="quick-tag-label">추천 질문</span>
+          <button class="quick-tag-btn" type="button" data-question="그 사람과의 관계를 어떻게 바라보면 좋을까요?" data-query="그 사람과의 관계를 어떻게 바라보면 좋을까요?">그 사람 속마음</button>
+          <button class="quick-tag-btn" type="button" data-question="시험과 면접을 위해 무엇을 준비하면 좋을까요?" data-query="시험과 면접을 위해 무엇을 준비하면 좋을까요?">시험·면접 조언</button>
+          <button class="quick-tag-btn" type="button" data-question="이직을 고민하는 지금, 무엇을 고려하면 좋을까요?" data-query="이직을 고민하는 지금, 무엇을 고려하면 좋을까요?">이직·커리어</button>
+          <button class="quick-tag-btn" type="button" data-question="새로운 인연을 위해 어떤 마음가짐이 필요할까요?" data-query="새로운 인연을 위해 어떤 마음가짐이 필요할까요?">새로운 인연</button>
+          <button class="quick-tag-btn" type="button" data-question="지금 내 삶의 전체적인 흐름은 어떨까요?" data-query="지금 내 삶의 전체적인 흐름은 어떨까요?">전체 흐름</button>
+        </div>
+      </details>
+    </section>
+
+    <!-- 전체 7대 운세 및 상담 방식 선택 그리드 (첨부 SVG 아이콘 적용) -->
+    <div class="category-selection-container">
+      <!-- 1. 상담 방식 2종: 카드 소통 & YES or NO 타로 -->
+      <section class="special-modes-grid tl-modes" aria-label="상담 방식">
+        <button class="category-card-btn special-mode-btn tl-mode" type="button" data-category="chat" data-mode="chat" aria-pressed="false">
+          <img src="assets/icons/chat.svg" alt="">
+          <span>
+            <strong>카드 소통</strong>
+            <small>한 장의 카드와 이어가는 나의 이야기</small>
+          </span>
+          <b>1:1 카드 상담</b>
+          <i>↗</i>
+        </button>
+
+        <button class="category-card-btn special-mode-btn tl-mode" type="button" data-category="yesno" data-mode="yesno" aria-pressed="false">
+          <img src="assets/icons/balance.svg" alt="">
+          <span>
+            <strong>YES or NO 타로</strong>
+            <small>긍정과 신중, 두 방향에서 바라보는 선택</small>
+          </span>
+          <b>선택의 갈림길</b>
+          <i>↗</i>
+        </button>
+      </section>
+
+      <!-- 2. 기본 5대 테마 운세 5종 -->
+      <section class="standard-themes-grid tl-themes" aria-label="운세 테마">
+        <button class="category-card-btn theme-card-btn" type="button" data-category="daily" data-theme="overall" aria-pressed="true">
+          <img src="assets/icons/star.svg" alt="">
+          <strong>종합운세</strong>
+          <small>오늘 하루의 흐름</small>
+        </button>
+
+        <button class="category-card-btn theme-card-btn" type="button" data-category="love" data-theme="love" aria-pressed="false">
+          <img src="assets/icons/heart.svg" alt="">
+          <strong>연애운</strong>
+          <small>마음의 교감과 인연</small>
+        </button>
+
+        <button class="category-card-btn theme-card-btn" type="button" data-category="study" data-theme="study" aria-pressed="false">
+          <img src="assets/icons/book.svg" alt="">
+          <strong>학업운</strong>
+          <small>목표를 향한 한 걸음</small>
+        </button>
+
+        <button class="category-card-btn theme-card-btn" type="button" data-category="wealth" data-theme="money" aria-pressed="false">
+          <img src="assets/icons/coin.svg" alt="">
+          <strong>금전운</strong>
+          <small>생활의 균형과 기회</small>
+        </button>
+
+        <button class="category-card-btn theme-card-btn" type="button" data-category="health" data-theme="health" aria-pressed="false">
+          <img src="assets/icons/leaf.svg" alt="">
+          <strong>건강운</strong>
+          <small>활력과 마음의 평온</small>
+        </button>
+      </section>
+
+      <!-- 3. 하단 상태 표시 및 배경음악/효과음 볼륨 분리 조절 -->
+      <div class="tl-bottom">
+        <p id="launch-status" role="status" aria-live="polite">질문을 정했다면 카드를 섞어보세요.</p>
+        <details id="sound-controls-details">
+          <summary>사운드 조절</summary>
+          <label for="music-volume">배경음악 <input id="music-volume" type="range" min="0" max="100" value="22"></label>
+          <label for="sfx-volume">효과음 <input id="sfx-volume" type="range" min="0" max="100" value="65"></label>
+        </details>
+      </div>
+    </div>
+    </div>
+  </main>
+
+  <!-- ==========================================================================
+       SHUFFLE DIALOG: 4단계 카드 섞기 모션 다이얼로그 (묶음 분리 → 교차 → 묶음 교환 → 펼치기)
+       ========================================================================== -->
+  <dialog class="tl-shuffle" id="shuffle-dialog" aria-labelledby="shuffle-title">
+    <div class="tl-shuffle-halo" aria-hidden="true"></div>
+    <span class="tl-kicker">A MOMENT FOR YOURSELF</span>
+    <h2 id="shuffle-title">당신의 질문을 별빛에 담고 있어요</h2>
+    <p id="shuffle-phase" role="status" aria-live="polite">카드를 모으는 중</p>
+    <div class="tl-shuffle-stage" id="shuffle-stage" aria-hidden="true"></div>
+    <div class="tl-progress"><span id="shuffle-progress"></span></div>
+    <button id="cancel-shuffle" class="tl-quiet" type="button">취소</button>
+  </dialog>
+
+  <!-- 기존 호환용 SCREEN 2 섹션 -->
+  <section id="screen-shuffle" class="screen" aria-live="polite">
+    <div class="shuffle-container">
+      <div id="shuffle-category-name" class="mystic-subtitle">운세 준비 중</div>
+      <h2 class="shuffle-title">당신의 질문을 별빛에 담고 있어요</h2>
+      <p class="shuffle-desc">마음을 차분히 가라앉히고 알고 싶은 질문에 집중해 주세요.</p>
+      <div class="shuffle-deck-stage" id="shuffle-deck-stage"></div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       SCREEN 3: 78장 펼치기 & 직접 선택 & 뒤집기 화면
+       ========================================================================== -->
+  <section id="screen-draw" class="screen" aria-label="카드 선택 및 뒤집기">
+    <div class="draw-status-bar">
+      <div class="draw-top-meta-row">
+        <div class="draw-top-summary-line">
+          <div id="draw-theme-tag" class="draw-theme-tag">🌟 오늘의 운세</div>
+          <div id="remaining-count" class="draw-counter-banner" role="status" aria-live="polite">
+            선택 <span class="count-highlight">0 / 5장</span>
+          </div>
+        </div>
+        <p id="wheel-deck-guide" class="wheel-deck-guide" role="status" aria-live="polite">카드를 돌려 맨 위의 카드를 골라 주세요.</p>
+      </div>
+
+      <!-- 선택한 카드가 안착하는 영역 (모바일 세로: 원형 덱 아래 전용 영역 '선택한 카드 N / M' + 고정 크기 슬롯 그리드) -->
+      <div class="drawn-cards-section" id="drawn-cards-section">
+        <div class="drawn-section-header">
+          <strong id="drawn-section-title" class="drawn-section-title">선택한 카드 0 / 5</strong>
+          <span id="drawn-section-sub" class="drawn-section-sub">빈 슬롯에 순서대로 카드가 채워집니다</span>
+        </div>
+        <div class="drawn-slots-grid" id="drawn-slots-grid" data-total-slots="5">
+          <!-- 슬롯이 동적으로 렌더링됩니다 -->
+        </div>
+      </div>
+
+      <!-- 풀이 이동 및 다시 섞기 액션 버튼 -->
+      <div class="draw-actions-row">
+        <button id="btn-go-reading" class="btn-custom-submit tl-gold" type="button" disabled>
+          <span id="btn-go-reading-label">풀이 보기 ✦</span>
+        </button>
+        <button id="btn-draw-reshuffle" class="header-btn-guide" type="button">
+          <span>🔄 다시 섞기</span>
+        </button>
+        <button id="btn-draw-home" class="header-btn-guide" type="button">
+          <span>← 질문 다시 적기</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 모바일 세로 화면 전용: 78장 원형 회전 덱 + 12시 방향 선택 후보 + 이전/뽑기/다음 버튼 -->
+    <div id="mobile-wheel-deck" class="mobile-wheel-deck" aria-label="78장 원형 회전 타로 덱">
+      <!-- 1. 원 위쪽: 12시 방향 선택 표시와 확대된 후보 카드 뒷면 (회전하지 않고 똑바로 표시, 뽑기 전 앞면/이름 비공개) -->
+      <div class="wheel-candidate-area" id="wheel-candidate-area">
+        <div class="wheel-candidate-meta">
+          <span class="wheel-12-badge">▲ 12시 방향 선택 후보</span>
+          <strong id="wheel-candidate-slot-target" class="wheel-candidate-slot-target">1번째 자리 후보</strong>
+          <small id="wheel-candidate-num-label" class="wheel-candidate-num-label">78장 원형 덱 · #1번 카드</small>
+        </div>
+        <button type="button" id="wheel-candidate-card" class="wheel-candidate-card" aria-label="12시 방향 선택 후보 카드 뽑기">
+          <div class="wheel-candidate-card-inner">
+            <img class="wheel-candidate-back-img" src="assets/card-back.webp" onerror="this.onerror=null;this.src='assets/card-back.png';" alt="선택 후보 타로 카드 뒷면" draggable="false">
+            <span id="wheel-candidate-index-pill" class="wheel-candidate-index-pill">#1</span>
+          </div>
+        </button>
+        <div class="wheel-12-pointer" aria-hidden="true">▼</div>
+      </div>
+
+      <!-- 2. 원형 카드 덱: 78장의 카드 뒷면을 원둘레를 따라 방사형으로 배치 -->
+      <div class="wheel-stage" id="wheel-stage" role="region" aria-label="손가락으로 돌려 카드를 고르는 78장 원형 타로 덱">
+        <div class="wheel-top-marker" aria-hidden="true"></div>
+        <div class="wheel-orbit-ring" aria-hidden="true"></div>
+        <div class="wheel-rotor" id="wheel-rotor">
+          <!-- 78장의 방사형 카드 뒷면이 고정 인덱스로 1회 생성됩니다 -->
+        </div>
+        <div class="wheel-center-hub" aria-hidden="true">
+          <span class="wheel-hub-star">✦</span>
+          <small id="wheel-hub-count" class="wheel-hub-count">78 CARDS</small>
+        </div>
+      </div>
+
+      <!-- 3. 보조 조작 및 확정 버튼: 이전 카드 / 이 카드 뽑기 / 다음 카드 -->
+      <div class="wheel-controls-row">
+        <button type="button" id="btn-wheel-prev" class="wheel-step-btn" aria-label="이전 카드로 한 칸 회전">
+          <span>◀ 이전 카드</span>
+        </button>
+        <button type="button" id="btn-wheel-draw" class="wheel-draw-confirm-btn" aria-label="현재 12시 방향 후보 카드 뽑기 확정">
+          <span id="btn-wheel-draw-label">이 카드 뽑기 ✦</span>
+        </button>
+        <button type="button" id="btn-wheel-next" class="wheel-step-btn" aria-label="다음 카드로 한 칸 회전">
+          <span>다음 카드 ▶</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PC 화면 전용: 하단 78장 곡선(부채꼴) 스프레드 뷰포트 -->
+    <div class="spread-viewport" id="spread-viewport">
+      <div class="spread-arc-stage" id="spread-arc-stage">
+        <!-- 78장의 타로 카드가 아치형 곡선으로 배치됩니다 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       신비로운 카드 상세/확대 안내창 (Card Keyword / Zoom Modal - 고정 헤더 + 스크롤 본문 + 고정 푸터)
+       ========================================================================== -->
+  <div class="card-keyword-modal-backdrop" id="card-keyword-modal" role="dialog" aria-modal="true" aria-labelledby="keyword-card-name">
+    <div class="card-keyword-window">
+      <div class="keyword-window-header">
+        <span class="keyword-slot-tag" id="keyword-slot-tag">✦ 1번째 카드 · 질문의 현재 정황 ✦</span>
+        <button class="keyword-close-btn" id="btn-keyword-close" type="button" title="닫기">✕ 닫기</button>
+      </div>
+
+      <div class="keyword-window-body">
+        <div class="keyword-card-visual" id="keyword-card-visual"></div>
+
+        <div class="keyword-card-info">
+          <div class="keyword-card-title-group">
+            <span class="keyword-card-num" id="keyword-card-num">[0]</span>
+            <h3 class="keyword-card-name" id="keyword-card-name">바보</h3>
+            <span class="keyword-card-en" id="keyword-card-en">(The Fool)</span>
+            <span class="card-direction-badge" id="keyword-direction-badge">정방향</span>
+          </div>
+
+          <div class="keyword-section">
+            <div class="keyword-section-label">📜 카드 핵심 의미 & 세부 키워드</div>
+            <div class="keyword-chips-container" id="keyword-chips-container"></div>
+          </div>
+
+          <div class="keyword-section">
+            <div class="keyword-section-label">✨ 이 자리에 깃든 운명의 메시지</div>
+            <p class="keyword-narrative-preview" id="keyword-narrative-preview"></p>
+            <div class="keyword-png-links" id="keyword-png-links"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="keyword-window-footer">
+        <button id="btn-keyword-confirm" class="btn-keyword-confirm" type="button">
+          <span id="keyword-btn-text">확인하고 닫기 ✦</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       SCREEN 4: 종합 해석 화면 (PC 기존 레이아웃 + 모바일 가로 30:70 좌우 분할 레이아웃)
+       ========================================================================== -->
+  <section id="screen-interpretation" class="screen">
+    <div class="reading-header-box">
+      <div class="reading-cat-badge" id="reading-cat-badge">🌟 별빛의 계시</div>
+      <h2 class="reading-main-title">별빛에 비친 카드가 들려주는 신비로운 속삭임</h2>
+      <p class="reading-summary-quote" id="reading-summary-quote">“ 심연의 밤하늘 아래, 당신만을 위한 별자리가 펼쳐집니다 ”</p>
+    </div>
+
+    <div class="reading-landscape-workspace">
+      <!-- 왼쪽 약 30% (모바일 가로): 뽑은 카드 목록과 선택 상태 -->
+      <aside class="reading-left-column" aria-label="뽑은 카드 목록">
+        <div class="reading-left-header">
+          <span class="reading-left-title">🃏 뽑은 카드 목록 (터치하여 해석 보기)</span>
+        </div>
+        <div class="reading-cards-gallery" id="reading-cards-gallery"></div>
+      </aside>
+
+      <!-- 오른쪽 약 70% (모바일 가로): 탭(카드별 해석 / 종합 풀이 / 추가 질문) + 상세 해석 스크롤 본문 -->
+      <div class="reading-right-column">
+        <div class="reading-mobile-tabs" id="reading-mobile-tabs" role="tablist" aria-label="풀이 보기 전환">
+          <button type="button" class="reading-tab-btn active" data-reading-tab="card" role="tab" aria-selected="true">
+            🃏 선택한 카드 해석
+          </button>
+          <button type="button" class="reading-tab-btn" data-reading-tab="overview" role="tab" aria-selected="false">
+            🌌 종합 풀이 · 조언
+          </button>
+          <button type="button" class="reading-tab-btn" data-reading-tab="followup" role="tab" aria-selected="false">
+            💬 추가 질문
+          </button>
+        </div>
+
+        <div class="reading-detail-scroll-area" id="reading-detail-scroll-area">
+          <!-- 모바일 가로 전용: 왼쪽 목록에서 선택한 카드의 즉시 갱신 상세 해석 패널 -->
+          <div id="selected-card-detail-panel" class="reading-panel selected-card-detail-panel"></div>
+
+          <!-- 종합 분석 패널들 (기존 풀이 문구 및 양식 100% 보존) -->
+          <div class="reading-panels-container" id="reading-panels-container">
+            <!-- 1. 전체 흐름 및 원소 분석 (‘당신을 향한 별들의 조언’) -->
+            <div class="reading-panel" data-panel-group="overview">
+              <h3 class="panel-heading">🌌 당신을 향한 별들의 조언</h3>
+              <div id="reading-energy-overview" class="reading-overview-content" aria-live="polite"></div>
+            </div>
+
+            <!-- 2. 위치별 / 질문별 심층 리딩 -->
+            <div class="reading-panel" id="all-positions-reading-panel" data-panel-group="overview">
+              <h3 class="panel-heading" id="position-panel-heading">🔮 별의 궤적으로 엮어낸 5장의 서사</h3>
+              <div class="position-reading-list" id="position-reading-list"></div>
+            </div>
+
+            <!-- 3. 카테고리 특화 특별 조언 및 솔루션 -->
+            <div class="reading-panel special-solution-box" data-panel-group="overview">
+              <h3 class="panel-heading">✨ 영혼을 인도하는 마스터 카드의 나침반</h3>
+              <div id="special-solution-text" class="special-solution-text"></div>
+            </div>
+
+            <!-- 4. 럭키 가이드 -->
+            <div class="reading-panel" data-panel-group="overview">
+              <h3 class="panel-heading">🕊️ 조화와 평온을 부르는 영혼의 조각</h3>
+              <div class="lucky-guide-grid" id="lucky-guide-grid"></div>
+            </div>
+
+            <!-- 5. 추가 질문 패널 (기존 카드와 상담 맥락을 그대로 유지하는 로컬 추가 해석) -->
+            <div class="reading-panel followup-reading-panel" id="followup-reading-panel" data-panel-group="followup">
+              <h3 class="panel-heading">💬 뽑은 카드로 이어서 물어보기 (추가 질문)</h3>
+              <p class="followup-helper-desc">다시 뽑기를 누르기 전까지 현재 뽑은 카드를 유지한 채 카드의 상징을 바탕으로 추가 질문을 해석합니다.</p>
+
+              <div id="followup-thread-list" class="followup-thread-list" aria-live="polite"></div>
+
+              <div class="followup-quick-chips">
+                <span class="quick-chip-label">추천 추가 질문:</span>
+                <button type="button" class="followup-chip-btn" data-followup="이 카드 흐름에서 제가 지금 가장 먼저 실천하면 좋은 행동은 무엇인가요?">#지금 실천할 행동</button>
+                <button type="button" class="followup-chip-btn" data-followup="이 상황에서 제가 특별히 주의하거나 피해야 할 점은 무엇인가요?">#주의해야 할 점</button>
+                <button type="button" class="followup-chip-btn" data-followup="이 상황의 변화 시기는 언제쯤 찾아올까요?">#변화의 시기</button>
+              </div>
+
+              <form id="follow-form" class="follow-form" onsubmit="return false;">
+                <label for="follow" class="sr-only">더 궁금한 점이 있나요?</label>
+                <div class="follow-row">
+                  <input type="text" id="follow" class="follow-input" maxlength="1000"
+                         placeholder="뽑은 카드에 대해 이어서 궁금한 점을 물어보세요..." autocomplete="off">
+                  <button type="submit" id="btn-follow-submit" class="btn-custom-submit tl-gold">
+                    <span>카드 해석 보기 ✦</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- 하단 액션 버튼 바 -->
+          <div class="reading-action-bar">
+            <button id="btn-retry-ai" class="action-btn btn-secondary" type="button">
+              <span>✨ 다시 해석하기</span>
+            </button>
+            <button id="btn-retry-same" class="action-btn btn-primary" type="button">
+              <span>🔄 같은 주제로 다시 뽑기</span>
+            </button>
+            <button id="btn-change-category" class="action-btn btn-secondary" type="button">
+              <span>📜 다른 운세 선택하기</span>
+            </button>
+            <button id="btn-copy-reading" class="action-btn btn-secondary" type="button">
+              <span>📋 운세 결과 복사하기</span>
+            </button>
+          </div>
+
+          <footer class="reading-disclaimer-footer">
+            카드는 마음을 살펴보는 상징적 도구입니다. 중요한 선택은 현실의 정보와 함께 생각해 보세요.
+          </footer>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       SCREEN 5: 실시간 카드 소통 화면 (1:1 타로 마스터 채팅 상담)
+       ========================================================================== -->
+  <section id="screen-chat" class="screen">
+    <div class="chat-room-container">
+      <div class="chat-room-header">
+        <button id="btn-chat-back" class="chat-nav-back-btn" type="button" title="운세 선택으로 돌아가기">
+          <span>← 처음으로</span>
+        </button>
+        <div class="chat-header-center">
+          <div class="chat-status-dot"></div>
+          <h2 class="chat-header-title">💬 카드 소통 · 1:1 실시간 타로 상담실</h2>
+          <span class="chat-header-subtitle">뽑은 카드를 유지하며 깊이 있게 대화하거나, 새 카드를 뽑아 질문할 수 있습니다</span>
+        </div>
+        <div class="chat-header-actions">
+          <button id="btn-chat-new-card" class="chat-reset-btn" type="button" title="다음 질문에 새 카드 뽑기">
+            <span>🃏 새 카드 뽑기</span>
+          </button>
+          <button id="btn-chat-reset" class="chat-reset-btn" type="button" title="새로운 상담 시작">
+            <span>🔄 새 상담</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="chat-active-card-bar" class="chat-active-card-bar hidden"></div>
+
+      <div class="chat-messages-container" id="chat-messages-container" aria-live="polite"></div>
+
+      <div class="chat-quick-bar">
+        <span class="quick-chip-label">추천 질문:</span>
+        <button class="chat-quick-btn" type="button" data-msg="상대방의 진짜 속마음이 궁금해요">#그 사람의 속마음</button>
+        <button class="chat-quick-btn" type="button" data-msg="앞으로 제가 어떤 태도를 취해야 할까요?">#앞으로의 실천 조언</button>
+        <button class="chat-quick-btn" type="button" data-msg="이 상황의 결과가 언제쯤 나타날까요?">#변화의 시기</button>
+        <button class="chat-quick-btn" type="button" data-msg="제가 특별히 조심해야 할 부분은 무엇인가요?">#주의해야 할 점</button>
+      </div>
+
+      <form id="chat-input-form" class="chat-input-form" onsubmit="return false;">
+        <input type="text" id="chat-user-input" class="chat-user-input"
+               placeholder="궁금한 점이나 추가 질문을 적어보세요 (다시 뽑기 전까지 현재 카드가 유지됩니다)..." maxlength="1000" autocomplete="off">
+        <button type="submit" id="btn-chat-send" class="btn-chat-send">
+          <span>전송 ✦</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       SCREEN 6: YES or NO 타로 화면 (선택 장애를 위한 양자택일)
+       ========================================================================== -->
+  <section id="screen-yesno" class="screen">
+    <div class="yesno-room-container">
+      <div class="yesno-header">
+        <button id="btn-yesno-back" class="chat-nav-back-btn" type="button" title="운세 선택으로 돌아가기">
+          <span>← 처음으로</span>
+        </button>
+        <div class="yesno-title-box">
+          <div class="mystic-subtitle">DECISION MAKER TAROT</div>
+          <h2 class="yesno-main-title">⚖️ 선택 장애를 위한 YES or NO 타로</h2>
+          <p class="yesno-subtitle">결정하기 어려운 고민이 있나요? 긍정(YES)의 카드와 신중(NO)의 카드 중 마음이 이끄는 한 장을 선택하세요.</p>
+        </div>
+      </div>
+
+      <div class="yesno-question-card">
+        <div class="yesno-input-label">✦ 마음에 품은 양자택일 질문 (선택 사항)</div>
+        <div class="yesno-input-row">
+          <input type="text" id="yesno-question-input" class="yesno-question-input"
+                 placeholder="예: 지금 먼저 연락해 보는 것이 좋을까요? / 이 제안을 수락할까요?" maxlength="200">
+          <button id="btn-yesno-shuffle" class="btn-yesno-shuffle" type="button">
+            <span>카드 다시 섞기 🔄</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="yesno-stage-area">
+        <div class="yesno-instruction-badge" id="yesno-instruction-badge" role="status" aria-live="polite">
+          <span>👇 마음을 비우고 둘 중 한 장의 카드를 선택하세요 👇</span>
+        </div>
+
+        <div class="yesno-cards-grid" id="yesno-cards-grid">
+          <div class="yesno-card-wrapper" id="yesno-card-0" data-card-idx="0" role="button" tabindex="0" aria-label="운명의 카드 A 선택">
+            <div class="yesno-card-tag">운명의 카드 A</div>
+            <div class="tarot-card yesno-card-item">
+              <div class="card-inner" id="yesno-inner-0">
+                <div class="card-face card-back" id="yesno-back-0"></div>
+                <div class="card-face card-front" id="yesno-front-0"></div>
+              </div>
+            </div>
+            <div class="yesno-card-select-label">이 카드를 선택 ✦</div>
+          </div>
+
+          <div class="yesno-vs-divider">
+            <div class="vs-circle">VS</div>
+          </div>
+
+          <div class="yesno-card-wrapper" id="yesno-card-1" data-card-idx="1" role="button" tabindex="0" aria-label="운명의 카드 B 선택">
+            <div class="yesno-card-tag">운명의 카드 B</div>
+            <div class="tarot-card yesno-card-item">
+              <div class="card-inner" id="yesno-inner-1">
+                <div class="card-face card-back" id="yesno-back-1"></div>
+                <div class="card-face card-front" id="yesno-front-1"></div>
+              </div>
+            </div>
+            <div class="yesno-card-select-label">이 카드를 선택 ✦</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="yesno-result-panel hidden" id="yesno-result-panel">
+        <div class="yesno-result-content" id="yesno-result-content"></div>
+        <div class="yesno-action-row">
+          <button id="btn-yesno-retry" class="action-btn btn-primary" type="button">
+            <span>🔄 다른 질문으로 다시 뽑기</span>
+          </button>
+          <button id="btn-yesno-home" class="action-btn btn-secondary" type="button">
+            <span>📜 운세 선택으로 돌아가기</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       MODAL 1: 78장 전체 타로 카드 도감 (글씨 포함 단일 PNG 사용)
+       ========================================================================== -->
+  <div id="modal-catalog" class="modal-overlay hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="catalog-title">
+    <div class="guidebook-modal-dialog catalog-modal-dialog">
+      <div class="guidebook-header">
+        <div class="guidebook-title-group">
+          <span class="guidebook-icon">🃏</span>
+          <div>
+            <div class="mystic-subtitle" style="margin-bottom:2px;">THE COMPLETE 78 DECK</div>
+            <h2 id="catalog-title" class="guidebook-main-title">78장의 별빛 타로 도감</h2>
+            <p class="guidebook-subtitle">메이저 22장 · 마이너 56장 (힘 VIII · 정의 XI) 개별 카드와 정·역방향 핵심 의미</p>
+          </div>
+        </div>
+        <button id="btn-catalog-close" class="guidebook-close-btn" type="button" title="도감 닫기">✕ 닫기</button>
+      </div>
+
+      <div class="catalog-controls-bar">
+        <input type="text" id="catalog-search" class="catalog-search-input"
+               placeholder="카드 한글 이름, 영문 이름, 또는 의미 검색 (예: 바보, The Star, 새로운 시작)" aria-label="카드 검색">
+        <div class="catalog-suit-filters" role="group" aria-label="슈트 필터">
+          <button type="button" class="catalog-filter-btn" data-suit="all" aria-pressed="true">전체 (78)</button>
+          <button type="button" class="catalog-filter-btn" data-suit="major" aria-pressed="false">메이저 (22)</button>
+          <button type="button" class="catalog-filter-btn" data-suit="wands" aria-pressed="false">완드 (14)</button>
+          <button type="button" class="catalog-filter-btn" data-suit="cups" aria-pressed="false">컵 (14)</button>
+          <button type="button" class="catalog-filter-btn" data-suit="swords" aria-pressed="false">소드 (14)</button>
+          <button type="button" class="catalog-filter-btn" data-suit="pentacles" aria-pressed="false">펜타클 (14)</button>
+        </div>
+      </div>
+
+      <div class="guidebook-body catalog-grid-body">
+        <div id="catalog-grid" class="catalog-grid"></div>
+      </div>
+
+      <div class="guidebook-footer">
+        <button id="btn-catalog-confirm" class="btn-guide-confirm" type="button">도감 닫기 ✦</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2: 타로 해석 가이드북
+       ========================================================================== -->
+  <div id="modal-guidebook" class="modal-overlay hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="guidebook-title">
+    <div class="guidebook-modal-dialog">
+      <div class="guidebook-header">
+        <div class="guidebook-title-group">
+          <span class="guidebook-icon">📖</span>
+          <div>
+            <h2 id="guidebook-title" class="guidebook-main-title">타로 해석 가이드북</h2>
+            <p class="guidebook-subtitle">우주의 지혜와 78장의 카드가 밝혀주는 운명의 궤적</p>
+          </div>
+        </div>
+        <button id="btn-guide-close" class="guidebook-close-btn" type="button" title="가이드북 닫기">✕ 닫기</button>
+      </div>
+
+      <div class="guidebook-body">
+        <div class="guidebook-section highlight-section">
+          <div class="guidebook-section-title">
+            <span>🌟</span>
+            <h3>종합운세 및 5장 배열 (5대 핵심 궤적)</h3>
+          </div>
+          <p class="guidebook-section-desc">질문에 따라 1장(오늘의 메시지), 3장(현재·흐름·조언), 5장(깊이 있는 서사), 또는 질문별 1장 배정으로 세심하게 짚어냅니다.</p>
+
+          <div class="guidebook-position-list">
+            <div class="guidebook-pos-item">
+              <span class="guidebook-pos-num">1</span>
+              <div class="guidebook-pos-content">
+                <div class="guidebook-pos-name">현재 상황 / 당신에게 다가올 하루</div>
+                <div class="guidebook-pos-desc">질문을 둘러싼 현재의 위치와 전반적인 중심 에너지</div>
+              </div>
+            </div>
+            <div class="guidebook-pos-item">
+              <span class="guidebook-pos-num">2</span>
+              <div class="guidebook-pos-content">
+                <div class="guidebook-pos-name">마음속 영향 / 당신이 느끼는 감정</div>
+                <div class="guidebook-pos-desc">무의식이나 과거에서 올라오는 내면의 배경과 심리 상태</div>
+              </div>
+            </div>
+            <div class="guidebook-pos-item">
+              <span class="guidebook-pos-num">3</span>
+              <div class="guidebook-pos-content">
+                <div class="guidebook-pos-name">주의할 점 / 당신을 방해하는 기운</div>
+                <div class="guidebook-pos-desc">조심하거나 균형 있게 살펴야 할 감정이나 현실 변수</div>
+              </div>
+            </div>
+            <div class="guidebook-pos-item">
+              <span class="guidebook-pos-num">4</span>
+              <div class="guidebook-pos-content">
+                <div class="guidebook-pos-name">나에게 필요한 조언 / 당신을 인도하는 별똥별</div>
+                <div class="guidebook-pos-desc">지혜롭게 상황을 풀어 나가기 위해 선택할 수 있는 실천 조언</div>
+              </div>
+            </div>
+            <div class="guidebook-pos-item">
+              <span class="guidebook-pos-num">5</span>
+              <div class="guidebook-pos-content">
+                <div class="guidebook-pos-name">앞으로의 흐름 / 당신이 도달할 별</div>
+                <div class="guidebook-pos-desc">가까운 시일 내에 마주하게 될 흐름과 방향성</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="guidebook-section">
+          <div class="guidebook-section-title">
+            <span>🔮</span>
+            <h3>다양한 운세 테마와 5장의 서사</h3>
+          </div>
+          <div class="guidebook-themes-grid">
+            <div class="guidebook-theme-card">
+              <div class="theme-card-head">💖 연애운</div>
+              <p>현재의 감정 상태 → 마음의 배경 → 사랑의 장애물 → 사랑을 위한 조언 → 연애의 미래</p>
+            </div>
+            <div class="guidebook-theme-card">
+              <div class="theme-card-head">📖 학업/시험운</div>
+              <p>현재의 학습 상태 → 지연 요인/원인 → 극복할 과제 → 효과적인 학습법 → 학업의 성취 결과</p>
+            </div>
+            <div class="guidebook-theme-card">
+              <div class="theme-card-head">💰 금전/재물운</div>
+              <p>현재의 재정 흐름 → 경제적 뿌리 → 재정적 리스크 → 재물 증식의 열쇠 → 금전운의 전망</p>
+            </div>
+            <div class="guidebook-theme-card">
+              <div class="theme-card-head">🌿 건강/활력운</div>
+              <p>현재의 활력 상태 → 피로의 근원 → 주의할 신체 신호 → 치유와 힐링법 → 건강의 회복 전망</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="guidebook-section">
+          <div class="guidebook-section-title">
+            <span>✨</span>
+            <h3>카드를 읽는 지혜: 정방향과 역방향</h3>
+          </div>
+          <div class="guidebook-tips-list">
+            <div class="guidebook-tip">
+              <strong>✦ 정방향 (Upright)</strong>: 카드가 지닌 본연의 상징과 에너지가 자연스럽게 발현되는 흐름을 나타냅니다.
+            </div>
+            <div class="guidebook-tip">
+              <strong>✦ 역방향 (Reversed)</strong>: 에너지가 과열되거나 지연됨, 혹은 내면에서 차분히 돌아보고 조율해야 할 주의점을 가리킵니다. 역방향에서는 그림만 180도 뒤집히며 카드의 이름과 뜻은 읽기 쉽게 똑바로 표시됩니다.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="guidebook-footer">
+        <button id="btn-guide-confirm" class="btn-guide-confirm" type="button">확인하고 운세 보기 ✦</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 게임 로직 스크립트 로드 (외부 네트워크/API 의존성 없음) -->
+  <script src="js/tarotData.js"></script>
+  <script src="js/cardArt.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/tarot-shuffle.js"></script>
+  <script src="js/integration-adapter.js"></script>
+  <script src="js/interpretation.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

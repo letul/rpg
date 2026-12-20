@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>솔바람재</title>
+    <link rel="icon" href="./app.ico" />
+    <script type="module" crossorigin src="./assets/index-BMF_CyDd.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CtsaO_at.css">
+  </head>
+  <body>
+    <div id="app">
+      <!-- 메인 게임 월드 캔버스 (tabindex=0으로 포커스 관리) -->
+      <canvas id="world-canvas" tabindex="0"></canvas>
+
+      <!-- 타이틀 및 주 메뉴 오버레이 -->
+      <div id="title-screen" class="screen-overlay">
+        <canvas id="title-bg-canvas"></canvas>
+        <div class="title-content">
+          <div class="title-header">
+            <div class="title-brand-row">
+              <img id="title-brand-icon" src="./solbaramjae.png" alt="솔바람재" class="title-brand-icon" />
+              <div>
+                <p class="title-subtitle">마지막 장부를 둘러싼 한국 설화풍 3세력 실시간 전략 게임</p>
+                <h1 class="title-main">솔바람재 <span class="hanja">松風嶺 · 白燈夜行</span></h1>
+              </div>
+            </div>
+            <p class="title-lore">
+              해마다 겨울이면 강에 흰 등 백 개를 띄운다. 아흔아홉 개는 죽은 이의 길을 밝히고,
+              마지막 하나는 산 사람이 집에 돌아오는 길을 비춘다.
+            </p>
+          </div>
+
+          <!-- 에셋 로딩 진행률 표시 바 -->
+          <div id="asset-loading-box" class="asset-loading-box">
+            <div class="asset-loading-top">
+              <span id="asset-loading-text">전장 원화 및 음향 에셋 불러오는 중...</span>
+              <strong id="asset-loading-pct">0%</strong>
+            </div>
+            <div class="asset-loading-track">
+              <div id="asset-loading-bar" class="asset-loading-bar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- 개발 중 자동 재시작 임시 저장 복구 / 백업 복구 안내 배너 -->
+          <div id="dev-recovery-banner" class="dev-recovery-banner hidden">
+            <div id="dev-recovery-msg" class="dev-recovery-msg"></div>
+            <div class="dev-recovery-actions">
+              <button id="btn-dev-recover-resume" type="button" class="action-btn accent small">임시 저장 경기 복원</button>
+              <button id="btn-dev-recover-dismiss" type="button" class="action-btn small">닫기</button>
+            </div>
+          </div>
+
+          <div class="title-menu-buttons" id="main-menu-nav">
+            <button id="btn-menu-campaign" class="menu-btn primary">장편 캠페인 · 나루에 남은 사람들</button>
+            <button id="btn-menu-skirmish" class="menu-btn">AI 대전 · 솔바람재</button>
+            <button id="btn-menu-load" class="menu-btn">불러오기 · 저장된 전장 이어하기</button>
+            <button id="btn-menu-settings" class="menu-btn">설정 및 조작 도움말</button>
+            <button id="btn-menu-quit" class="menu-btn quit-btn">게임 종료</button>
+          </div>
+
+          <!-- 캠페인 서브 패널 -->
+          <div id="panel-campaign" class="submenu-panel hidden">
+            <div class="submenu-header">
+              <h2>장편 캠페인 — 나루에 남은 사람들 (3막 12장)</h2>
+              <div class="submenu-actions">
+                <button id="btn-camp-new" class="action-btn">1장부터 새로 시작</button>
+                <button id="btn-camp-continue" class="action-btn accent">이어하기 (저장/체크포인트)</button>
+                <button id="btn-camp-unlock-all" class="action-btn small">전체 임무 해금</button>
+                <button id="btn-camp-back" class="action-btn">뒤로</button>
+              </div>
+            </div>
+            <div id="campaign-chapter-list" class="chapter-grid"></div>
+          </div>
+
+          <!-- AI 대전 서브 패널 -->
+          <div id="panel-skirmish" class="submenu-panel hidden">
+            <div class="submenu-header">
+              <h2>AI 연습 대전 — 솔바람재 (112×120)</h2>
+              <button id="btn-skirmish-back" class="action-btn">뒤로</button>
+            </div>
+            <div class="skirmish-setup-grid">
+              <div class="setup-col">
+                <h3>내 세력 선택</h3>
+                <div id="player-faction-cards" class="faction-card-list"></div>
+              </div>
+              <div class="setup-col">
+                <h3>상대(AI) 세력 선택</h3>
+                <div id="ai-faction-cards" class="faction-card-list"></div>
+                <h3 style="margin-top: 14px">시작 본진 위치</h3>
+                <div class="side-toggle-row">
+                  <button id="btn-side-left" class="action-btn active">서쪽 본진 (왼쪽 아래 분지)</button>
+                  <button id="btn-side-right" class="action-btn">동쪽 본진 (오른쪽 위 분지)</button>
+                </div>
+              </div>
+            </div>
+            <div class="skirmish-footer">
+              <button id="btn-skirmish-start" class="menu-btn primary large">솔바람재 대전 시작</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 인게임 HUD 레이어 -->
+      <div id="hud-layer" class="hidden">
+        <!-- 상단 자원·인구·메뉴 바 -->
+        <header id="top-bar">
+          <div class="top-left-resources">
+            <span id="hud-faction-badge" class="faction-badge">진문군</span>
+            <div class="res-pill" title="군량 (일꾼이 군량더미에서 바로 채취)">
+              <img id="icon-rations" alt="군량" class="res-icon" />
+              <span class="res-label">군량</span>
+              <strong id="hud-rations">100</strong>
+            </div>
+            <div class="res-pill" title="영석 (영석맥 위에 세력별 영석채취소 완공 후 채취)">
+              <img id="icon-stones" alt="영석" class="res-icon" />
+              <span class="res-label">영석</span>
+              <strong id="hud-stones">0</strong>
+            </div>
+            <div class="res-pill" title="현재 인구 / 최대 인구 (보급 건물·본진으로 최대 120까지 확장)">
+              <span class="res-label">인구</span>
+              <strong id="hud-supply">6 / 14</strong>
+            </div>
+            <div id="hud-top-seeds" class="res-pill hidden" title="백귀연맹 본진 혼씨 (시작 2/최대 3, 13초마다 1 회복)">
+              <img id="icon-seed" alt="혼씨" class="res-icon" />
+              <span class="res-label">혼씨</span>
+              <strong id="hud-seeds-count">2 / 3</strong>
+            </div>
+            <span id="hud-time" class="time-pill">00:00</span>
+          </div>
+
+          <div id="hud-control-groups" class="control-groups-bar"></div>
+
+          <div class="top-right-buttons">
+            <button id="btn-hud-cursor-lock" class="hud-top-btn" title="듀얼 모니터 마우스 이탈 방지 (게임 안에 커서 고정)">커서 고정: OFF</button>
+            <button id="btn-hud-save" class="hud-top-btn" title="현재 진행 상태 저장">저장</button>
+            <button id="btn-hud-load" class="hud-top-btn" title="저장된 상태 불러오기">불러오기</button>
+            <button id="btn-hud-debug" class="hud-top-btn" title="개발용 통행 판정 표시 (F3)">통행판정(F3)</button>
+            <button id="btn-hud-help" class="hud-top-btn" title="설정 및 조작 도움말 (F1)">설정·도움말(F1)</button>
+            <button id="btn-hud-menu" class="hud-top-btn danger">타이틀로</button>
+          </div>
+        </header>
+
+        <!-- 좌상단 임무 목표 / 재건 타이머 / 일꾼 가이드 패널 -->
+        <aside id="left-info-panel">
+          <div id="rebuild-timer-banner" class="alert-banner hidden"></div>
+          <div id="objectives-box" class="info-box hidden">
+            <div class="info-box-title" id="objectives-title">임무 목표</div>
+            <ul id="objectives-list"></ul>
+          </div>
+          <div id="worker-guide-box" class="info-box worker-guide hidden">
+            <div class="info-box-title">일꾼 조작 안내</div>
+            <p>• <b>군량 채집</b>: 본진 옆 부채꼴 <b>군량더미</b>에 우클릭</p>
+            <p>• <b>영석 채집</b>: 우하단 <b>영석채취소(B)</b>를 <b>영석맥</b> 위에 완공 후 우클릭</p>
+            <p>• <b>건물 건설</b>: <b>B키</b> 또는 우하단 건설 버튼 클릭 후 평지 공터에 좌클릭</p>
+          </div>
+        </aside>
+
+        <!-- 캠페인 대사 배너 -->
+        <div id="dialogue-banner" class="dialogue-banner hidden">
+          <img id="dialogue-portrait" class="dialogue-portrait" alt="초상" />
+          <div class="dialogue-text-wrap">
+            <div id="dialogue-speaker" class="dialogue-speaker"></div>
+            <div id="dialogue-text" class="dialogue-text"></div>
+          </div>
+        </div>
+
+        <!-- 하단 3분할 메인 HUD (좌하단 미니맵 / 하단 중앙 선택·대기열 29% / 우하단 건축·명령 71%) -->
+        <footer id="bottom-hud" class="rts-dock">
+          <!-- 좌하단 미니맵 -->
+          <div id="minimap-panel" class="hud-panel">
+            <div class="panel-caption">솔바람재 (좌:점프 / 우:명령)</div>
+            <canvas id="minimap-canvas" width="160" height="160"></canvas>
+          </div>
+
+          <!-- 하단 중앙 선택 정보 및 생산 대기열 -->
+          <div id="selection-panel" class="hud-panel rts-info">
+            <div id="selection-content" class="selection-content"></div>
+          </div>
+
+          <!-- 우하단 명령 및 5×2 일꾼 건설 그리드 -->
+          <div id="command-panel" class="hud-panel">
+            <div class="command-header-row">
+              <div class="panel-caption" id="command-caption">명령창 (단축키 및 조건 표시)</div>
+              <div id="unit-order-strip" class="unit-order-strip hidden"></div>
+            </div>
+            <div id="command-grid" class="command-grid"></div>
+            <div id="command-tooltip" class="command-tooltip">유닛이나 건물을 선택해 명령을 내리십시오.</div>
+          </div>
+        </footer>
+      </div>
+
+      <!-- 설정 및 조작 도움말 모달 -->
+      <div id="modal-settings" class="modal-backdrop hidden">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>설정 및 조작 도움말</h2>
+            <button id="btn-close-settings" class="action-btn">닫기 (ESC)</button>
+          </div>
+          <div class="modal-body">
+            <div class="settings-section">
+              <h3>오디오 독립 조절 및 프로필 설정</h3>
+              <label class="slider-row">
+                <span>전체 음량 (Master)</span>
+                <input type="range" id="slider-master" min="0" max="1" step="0.05" value="0.85" />
+                <span id="label-master-val">85%</span>
+              </label>
+              <label class="slider-row">
+                <span>효과음 (SFX: 총성·발걸음·타격·명령)</span>
+                <input type="range" id="slider-sfx" min="0" max="1" step="0.05" value="0.65" />
+                <span id="label-sfx-val">65%</span>
+              </label>
+              <label class="slider-row">
+                <span>전장 환경음 (Ambient: 겨울 바람)</span>
+                <input type="range" id="slider-ambient" min="0" max="1" step="0.05" value="0.45" />
+                <span id="label-ambient-val">45%</span>
+              </label>
+              <label class="slider-row">
+                <span>배경 음악 (BGM)</span>
+                <input type="range" id="slider-bgm" min="0" max="1" step="0.05" value="0.30" />
+                <span id="label-bgm-val">30%</span>
+              </label>
+              <label class="slider-row">
+                <span>개발용 통행 판정·건물 점유·발 위치 표시 (F3)</span>
+                <input type="checkbox" id="chk-debug-overlay" />
+              </label>
+              <label class="slider-row">
+                <span>화면 모드 (창 모드 / 테두리 없는 전체화면 / 전체화면)</span>
+                <select id="select-display-mode" class="settings-select">
+                  <option value="windowed">창 모드 (Windowed)</option>
+                  <option value="borderless">테두리 없는 전체화면 (Borderless)</option>
+                  <option value="fullscreen">전체화면 (Fullscreen · F11)</option>
+                </select>
+              </label>
+              <label class="slider-row">
+                <span>창 해상도 (다음 실행 시 모니터 및 크기 자동 복원)</span>
+                <select id="select-resolution" class="settings-select">
+                  <option value="1280x720">1280 × 720 (HD)</option>
+                  <option value="1366x768">1366 × 768 (노트북 표준)</option>
+                  <option value="1440x900" selected>1440 × 900 (권장 창 크기)</option>
+                  <option value="1600x900">1600 × 900 (HD+)</option>
+                  <option value="1920x1080">1920 × 1080 (FHD)</option>
+                  <option value="2560x1440">2560 × 1440 (QHD)</option>
+                </select>
+              </label>
+              <label class="slider-row">
+                <span>마우스 가장자리 자동 카메라 이동 사용</span>
+                <input type="checkbox" id="chk-edge-pan" />
+              </label>
+              <label class="slider-row">
+                <span>가장자리 카메라 이동 속도</span>
+                <input type="range" id="slider-edge-speed" min="400" max="1400" step="50" value="850" />
+                <span id="label-edge-speed-val">850 px/s</span>
+              </label>
+              <label class="slider-row">
+                <span>게임 안에 커서 고정 (듀얼 모니터 이탈 방지 · Esc/Alt+Tab 해제)</span>
+                <input type="checkbox" id="chk-cursor-lock" />
+              </label>
+              <label class="slider-row">
+                <span>보조 WASD 카메라 프로필 사용 (활성 시 공격이동=Q, 정지=X로 자동 분리)</span>
+                <input type="checkbox" id="chk-wasd-profile" />
+              </label>
+              <div class="slider-row" style="gap: 8px; flex-wrap: wrap; margin-top: 6px">
+                <button type="button" id="btn-toggle-fullscreen" class="action-btn small">전체화면 전환 (F11)</button>
+                <button type="button" id="btn-export-save" class="action-btn small">세이브 내보내기 (.json)</button>
+                <button type="button" id="btn-import-save" class="action-btn small accent">세이브 가져오기 (.json)</button>
+                <input type="file" id="input-import-save" accept=".json,application/json" class="hidden" />
+              </div>
+              <div id="save-import-status" class="save-import-status hidden"></div>
+              <div id="desktop-env-status" class="desktop-env-status"></div>
+            </div>
+
+            <div class="settings-section">
+              <h3>실제 적용된 조작 체계</h3>
+              <ul class="help-list">
+                <li><b>기본 카메라 이동</b>: <b>방향키(↑↓←→)</b> · <b>전장 화면 가장자리 마우스 이동</b>(HUD/미니맵 위에서는 자동 정지) · <b>마우스 가운데 버튼(휠 클릭) 드래그</b> · <b>마우스 휠(커서 지점 기준 줌)</b></li>
+                <li><b>A 키 (공격 이동 전용)</b>: 카메라와 충돌하지 않으며, <b>A 후 좌클릭/우클릭</b>으로 목표 지점까지 적을 타격하며 진격합니다.</li>
+                <li><b>S / H / M / B / Esc</b>: <b>S</b>=정지, <b>H</b>=위치 사수, <b>M</b>=이동 조준, <b>B</b>=일꾼 건설 선택, <b>Esc</b>=조준·건설 취소</li>
+                <li><b>Backspace / Space</b>: <b>Backspace</b>=아군 본진으로 즉시 카메라 점프, <b>Space</b>=최근 교전·사건 위치로 즉시 카메라 점프</li>
+                <li><b>Shift + 명령</b>: 이동·공격·채집·건설 명령 대기열 예약 (새 단일 명령 시 이전 예약 자동 취소)</li>
+                <li><b>Ctrl + 1~9 / 숫자 1~9</b>: 부대 저장 및 호출 (같은 숫자를 두 번 연속 누르면 해당 부대 중심으로 카메라 점프)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 승리 / 패배 / 에필로그 결과 모달 -->
+      <div id="modal-result" class="modal-backdrop hidden">
+        <div class="modal-card result-card">
+          <h2 id="result-title">승리</h2>
+          <p id="result-desc" class="result-desc"></p>
+          <div id="epilogue-box" class="epilogue-box hidden">
+            <h3>에필로그 · 내일도 장이 선다</h3>
+            <p>
+              봄에 서익은 군량을 나눌 때 마을 사람에게 먼저 됫박의 바닥을 보여 준다.
+              쇠목은 나루 한가운데 비뚤게 남은 교각 하나를 그대로 둔다. 꼬마 도깨비들이 처음으로 놓은 자리다.
+              결은 굿을 시작할 때 맨 마지막에 말할 사람을 위한 빈 방석부터 놓는다.
+            </p>
+            <p>
+              소하는 장터에서 빨래를 걷는 분이를 보고도 어머니의 목소리를 흉내 내지 않는다.
+              잠시 후 분이가 먼저 부탁한다. <b>“오늘 한 번만요.”</b> 엔딩 음악은 그 짧은 한마디가 끝나고 나서 시작한다.
+            </p>
+          </div>
+          <div class="result-buttons">
+            <button id="btn-result-next" class="menu-btn primary hidden">다음 장으로 이동</button>
+            <button id="btn-result-checkpoint" class="menu-btn hidden">체크포인트에서 다시 시작</button>
+            <button id="btn-result-retry" class="menu-btn">처음부터 다시 하기</button>
+            <button id="btn-result-title" class="menu-btn">타이틀로 돌아가기</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 진행 중인 경기 창 닫기(X) / 종료 확인 모달 (저장 후 종료 · 바로 종료 · 취소) -->
+      <div id="modal-quit-confirm" class="modal-backdrop hidden">
+        <div class="modal-card result-card" style="max-width: 520px">
+          <h2>게임 종료 확인</h2>
+          <p class="result-desc">
+            현재 진행 중인 전장 경기가 있습니다. 종료하기 전에 진행 상태를 저장하시겠습니까?
+          </p>
+          <div class="result-buttons">
+            <button id="btn-quit-save-exit" type="button" class="menu-btn primary">저장 후 종료</button>
+            <button id="btn-quit-now-exit" type="button" class="menu-btn danger-btn">바로 종료</button>
+            <button id="btn-quit-cancel-exit" type="button" class="menu-btn">취소 (경기 계속)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pointer Lock 활성 시 표시되는 가상 커서 오버레이 (pointer-events: none) -->
+      <div id="virtual-cursor" class="virtual-cursor hidden" aria-hidden="true"></div>
+    </div>
+  </body>
+</html>

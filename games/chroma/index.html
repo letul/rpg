@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>CHROMA RIOT</title>
+    <link rel="icon" type="image/x-icon" href="./app.ico" />
+    <link rel="apple-touch-icon" href="./icon.png" />
+    <script>
+      // Let the original game initialize normally. Explain only a WebGL startup failure.
+      window.addEventListener('error', function (event) {
+        if (!/error creating webgl context|failed to create a webgl2? context|webgl2? is not supported/i.test(event.message || '')) return;
+        const panel = document.getElementById('webgl-help');
+        if (!panel) return;
+        panel.hidden = false;
+        document.getElementById('app').hidden = true;
+        document.getElementById('webgl-open').hidden = window.top === window.self;
+        document.getElementById('webgl-reload').onclick = function () { location.reload(); };
+      });
+    </script>
+    <script type="module" crossorigin src="./assets/index-C5Ih3EQe.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-hpmGgkgZ.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-oIW4psOs.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+      <div id="ui-layer"></div>
+    </div>
+    <main hidden id="webgl-help" lang="ko" style="position:fixed;inset:0;z-index:2147483647;background:#101426;color:#f3f7ff;overflow:auto;line-height:1.7;font:16px/1.7 system-ui,sans-serif;text-align:left;word-break:keep-all;pointer-events:auto;cursor:auto">
+      <div style="max-width:32rem;margin:14vh auto 0;padding:24px">
+        <h1 style="color:#79e1ff;font-size:1.6rem">CHROMA RIOT</h1>
+        <p>이 게임은 WebGL 2가 필요해요. 지금 브라우저에서는 3D 화면을 시작할 수 없어요.</p>
+        <p>PC의 Chrome 또는 Edge에서 그래픽 가속을 켜고 브라우저를 다시 시작해 주세요.</p>
+        <button id="webgl-reload" type="button" style="font:inherit;border:none;border-radius:8px;padding:8px 16px;background:#ffe278;color:#101426;cursor:pointer">다시 시도</button>
+        <a id="webgl-open" href="./index.html" target="_blank" rel="noopener noreferrer" style="color:#79e1ff;margin-left:16px">새 탭에서 열기</a>
+      </div>
+    </main>
+  </body>
+</html>
